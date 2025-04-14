@@ -24,7 +24,20 @@ Graphic user interface with raylib : ..
 
 ### Project Structure
 
-spacecolony/ ├── include/ │ ├── graph.h │ ├── missions.h │ └── utils.h │ ├── src/ │ ├── graph.c │ ├── main.c │ ├── missions.c │ └── utils.c │ ├── Makefile └── README.md
+spacecolony/ 
+├── include/ 
+│ ├── graph.h 
+│ ├── missions.h 
+│ └── utils.h 
+│ 
+├── src/ 
+│ ├── graph.c 
+│ ├── main.c 
+│ ├── missions.c 
+│ └── utils.c 
+│ 
+├── Makefile 
+└── README.md
 
 ## Launch
 
