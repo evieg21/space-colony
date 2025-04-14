@@ -1,0 +1,22 @@
+#include <stdio.h>
+#include "graph.h" // Includes graph structure and function prototypes
+
+int main() {
+    Graph g; // Define a new graph structure
+    init_graph(&g); // Initialize this graph with size equal to 0
+
+    // Add vertices of diferent names to the graph
+    add_vertex(&g, "Dome 1");
+    add_vertex(&g, "Research Station 1");
+    add_vertex(&g, "Supply Depot 1");
+    add_vertex(&g, "Research Station 2");
+
+    // Add directed eges thus the routes from one vertex to another
+    add_edge(&g, 0, 1, 2.5, FUNCTIONAL, 10);
+    add_edge(&g, 0, 2, 3.0, DAMAGED, 5);
+    add_edge(&g, 0, 3, 2.0, DAMAGED, 10);
+
+    // Display all routes (with their characteristics) from each vertex
+    display_routes(&g);
+    return 0;
+}
