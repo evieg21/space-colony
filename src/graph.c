@@ -3,6 +3,7 @@
 #include <string.h>
 #include "graph.h"
 
+// File of functions implementation linked to the graph
 
 // Function to initialize the graph with size of zero vertex
 void init_graph(Graph* g) {

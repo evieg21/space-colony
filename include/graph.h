@@ -3,6 +3,8 @@
 
 #define MAX_VERTICES 100  // Maximum number of vertices (stations, domes, depots) in the graph
 
+// File of data structures and functions linked to the graph :
+
 // Enum to represent the condition of a supply route
 typedef enum { FUNCTIONAL, DAMAGED, DESTROYED } Condition;
 
