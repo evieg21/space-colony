@@ -55,6 +55,10 @@ simultaneously).
 
 To complete later..
 
+## Language
+
+* **C language** ![C](https://img.shields.io/badge/c-%2300599C.svg?logo=c&logoColor=white)
+
 ## Getting started
 
 Use of Makefile: ..
@@ -87,8 +91,15 @@ Use examples liberally, and show the expected output if you can. It's helpful to
 
 ## Built with
 
+![Visual Studio Code](https://img.shields.io/badge/Visual%20Studio%20Code-0078d7.svg?logo=visual-studio-code&logoColor=white)
 * [Visual Studio Code](https://code.visualstudio.com) - Code Editor
-* [Raylib Graphics library](https://www.raylib.com/) - Graphics library
+
+![RayLib](https://img.shields.io/badge/RAYLIB-FFFFFF?style=for-the-badge&logo=raylib&logoColor=black)
+* [Raylib Graphics library](https://www.raylib.com/) - Graphics library 
+
+![GitLab](https://img.shields.io/badge/gitlab-%23181717.svg?logo=gitlab&logoColor=white)
+* [Gitlab ESIEA](https://gitlab.esiea.fr/) - Version control
+
 
 ## Authors and acknowledgment
 
