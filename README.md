@@ -103,8 +103,8 @@ Use examples liberally, and show the expected output if you can. It's helpful to
 
 ## Authors and acknowledgment
 
-* **Evie** _alias_ [@galli](https://gitlab.esiea.fr/galli)
-* **Athenais** _alias_ [@mendy](https://gitlab.esiea.fr/mendy)
+* **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
+* **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 
 ## Project status
 
