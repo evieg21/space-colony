@@ -1,0 +1,45 @@
+#ifndef GRAPH_H 
+#define GRAPH_H
+
+#define MAX_VERTICES 100  // Maximum number of vertices (stations, domes, depots) in the graph
+
+// Enum to represent the condition of a supply route
+typedef enum { FUNCTIONAL, DAMAGED, DESTROYED } Condition;
+
+// Structure representing an edge (supply route) in the graph
+typedef struct Edge {
+    int to;                    // Destination vertex ID
+    float distance;            // Distance or travel time in hours
+    Condition condition;       // Condition of the route
+    int capacity;              // Maximum capacity (robots/drones per hour)
+    struct Edge* next;         // Pointer to the next edge (linked list structure)
+} Edge;
+
+// Structure representing a vertex (station, dome, or depot)
+typedef struct Vertex {
+    int id;                    // Unique identifier for the vertex
+    char name[50];             // Name of the station or dome
+    Edge* edges;               // Linked list of outgoing edges (supply routes)
+} Vertex;
+
+// Structure representing the full graph
+typedef struct Graph {
+    int size;                  // Current number of vertices in the graph
+    Vertex vertices[MAX_VERTICES];  // Array of vertices
+} Graph;
+
+// Function prototypes
+
+// Initialize the graph with zero vertex
+void init_graph(Graph* g);
+
+// Add a vertex with a given name to the graph
+void add_vertex(Graph* g, const char* name);
+
+// Add an edge (supply route) between two vertices
+void add_edge(Graph* g, int from, int to, float dist, Condition cond, int capacity);
+
+// Display all routes and their current condition
+void display_routes(const Graph* g);
+
+#endif
