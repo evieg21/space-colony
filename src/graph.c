@@ -1,0 +1,55 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "graph.h"
+
+
+// Function to initialize the graph with size of zero vertex
+void init_graph(Graph* g) {
+    g->size = 0;
+}
+
+// Function to add a new vertex to the graph
+void add_vertex(Graph* g, const char* name) {
+    // Avoid adding more vertices if the maximum defined is reached
+    if (g->size >= MAX_VERTICES) return;
+    // Set the ID of the new vertex according to the size
+    g->vertices[g->size].id = g->size;
+    // Copy the name of the vertex with max of 50 characters
+    strncpy(g->vertices[g->size].name, name, 50);
+    // Initialize to NULL the edge list for this vertexx
+    g->vertices[g->size].edges = NULL;
+    // Increment the graph size
+    g->size++;
+}
+
+
+// Function to add a directed edge from a vertex to an other vertex
+void add_edge(Graph* g, int from, int to, float dist, Condition cond, int cap) {
+    // Allocate memory for the new edge
+    Edge* e = malloc(sizeof(Edge));
+
+    // Set the characteristics of the edge
+    e->to = to; // Destination vertex ID
+    e->distance = dist; // Distance
+    e->condition = cond; // Condition of the route
+    e->capacity = cap; // Capacity in terms of robots and drones per hour
+
+    // Put the edge at the head of the source vertex's edge list
+    e->next = g->vertices[from].edges;
+    g->vertices[from].edges = e;
+}
+
+// Displays all routes (edges) in the graph along with their properties
+void display_routes(const Graph* g) {
+    // Iterate through each vertex
+    for (int i = 0; i < g->size; ++i) {
+        printf("From %s:\n", g->vertices[i].name);
+
+        //Iterate through all edges of the current vertex
+        for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
+            printf("  -> %s (dist: %.2f, cond: %d, cap: %d)\n",
+                g->vertices[e->to].name, e->distance, e->condition, e->capacity);
+        }
+    }
+}
