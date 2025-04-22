@@ -19,5 +19,7 @@ int main() {
 
     // Display all routes (with their characteristics) from each vertex
     display_routes(&g);
+
+    launch_gui(); // maybe to modify
     return 0;
 }
