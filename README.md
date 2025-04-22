@@ -11,45 +11,48 @@ routes between domes (cities) and research stations have been disrupted. Your ta
 optimize supply delivery using graph algorithms. 
 
 ### Missions
+
+Status : => ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge) => ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge) => ![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-f5b08e?labelColor=f78a54&style=for-the-badge) => ![DELAYED](https://img.shields.io/badge/DELAYED-%E2%9A%A0%EF%B8%8F-ff7a7a?labelColor=fc5151&style=for-the-badge) 
+
 #### Mission 1: Route Assessment 
 1. Display all routes and their conditions. 
 2. Identify all stations reachable from the main dome (account for damaged routes). 
 3. List unreachable stations post-solar storm. 
 
--> Status : to do
+-> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 
 #### Mission 2: Supply Zone Identification 
 1. Find groups of stations where supplies can be rerouted internally (no need to pass by a station belonging to a different group).
 
--> Status : to do
+-> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 
 #### Mission 3: Optimal Supply Paths 
 1. Compute shortest paths from the main dome to all stations. 
 2. If a route fails, suggest alternate paths in real time.
 
--> Status : to do
+-> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 
 #### Mission 4: Critical Route Shielding 
 1. Identify routes to shield from radiation to ensure full connectivity at minimal cost. 
 
--> Status : to do
+-> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 
 #### Mission 5: Robot Fleet Allocation 
 1. Each route has a limited drone capacity. Maximize robot deliveries to stations, respecting route capacities and urgency (medical > oxygen > food). 
 2. Prioritize stations and display allocated robots. 
 
--> Status : to do
+-> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 
 #### Mission 6: Drone Inspection Scheduling 
 1. Schedule drone inspections to avoid conflicts (no two drones at the same station 
 simultaneously).
 
--> Status : to do
+-> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 
 #### Bonus 1: Drone Tour Optimization 
 1. Plan a drone tour that inspects all functional routes in one trip, if possible.
 
--> Status : to do
+-> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 
 ## Visuals
 
@@ -108,4 +111,4 @@ Use examples liberally, and show the expected output if you can. It's helpful to
 
 ## Project status
 
-In progress ! ^^
+![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-f5b08e?labelColor=f78a54&style=for-the-badge)In progress ! ^^
