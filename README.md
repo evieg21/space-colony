@@ -16,7 +16,7 @@ optimize supply delivery using graph algorithms.
 ![DELAYED](https://img.shields.io/badge/DELAYED-%E2%9A%A0%EF%B8%8F-ff7a7a?labelColor=fc5151&style=for-the-badge) 
 
 #### Mission 1: Route Assessment 
-**Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
+In charge : **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
 1. Display all routes and their conditions. 
 2. Identify all stations reachable from the main dome (account for damaged routes). 
 3. List unreachable stations post-solar storm. 
@@ -24,14 +24,15 @@ optimize supply delivery using graph algorithms.
 -> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 -> Notes : ...
 
-#### Mission 2: Supply Zone Identification 
+#### Mission 2: Supply Zone Identification
+In charge : 
 1. Find groups of stations where supplies can be rerouted internally (no need to pass by a station belonging to a different group).
 
 -> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 -> Notes : ...
 
 #### Mission 3: Optimal Supply Paths 
-**Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
+In charge : **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 1. Compute shortest paths from the main dome to all stations. 
 2. If a route fails, suggest alternate paths in real time.
 
@@ -39,12 +40,14 @@ optimize supply delivery using graph algorithms.
 -> Notes : ...
 
 #### Mission 4: Critical Route Shielding 
+In charge :
 1. Identify routes to shield from radiation to ensure full connectivity at minimal cost. 
 
 -> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 -> Notes : ...
 
 #### Mission 5: Robot Fleet Allocation 
+In charge :
 1. Each route has a limited drone capacity. Maximize robot deliveries to stations, respecting route capacities and urgency (medical > oxygen > food). 
 2. Prioritize stations and display allocated robots. 
 
@@ -52,6 +55,7 @@ optimize supply delivery using graph algorithms.
 -> Notes : ...
 
 #### Mission 6: Drone Inspection Scheduling 
+In charge :
 1. Schedule drone inspections to avoid conflicts (no two drones at the same station 
 simultaneously).
 
@@ -59,6 +63,7 @@ simultaneously).
 -> Notes : ...
 
 #### Bonus 1: Drone Tour Optimization 
+In charge :
 1. Plan a drone tour that inspects all functional routes in one trip, if possible.
 
 -> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
