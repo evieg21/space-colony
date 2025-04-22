@@ -8,7 +8,8 @@ optimize supply delivery using graph algorithms.
 
 ### Missions
 
-**List of Status :** 
+**List of Status :**
+
 ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
 ![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-f5b08e?labelColor=f78a54&style=for-the-badge)
@@ -111,4 +112,4 @@ Use examples liberally, and show the expected output if you can. It's helpful to
 
 ## Project status
 
-![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-f5b08e?labelColor=f78a54&style=for-the-badge)In progress ! ^^
+![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-f5b08e?labelColor=f78a54&style=for-the-badge)  =>  **In progress ! ^^**
