@@ -87,11 +87,13 @@ Graphic user interface with raylib : ..
 spacecolony/ 
 ├── include/ 
 │ ├── graph.h
+│ ├── interface.h
 │ ├── missions.h 
 │ └── utils.h 
 │ 
 ├── src/ 
 │ ├── graph.c 
+│ ├── interface.c
 │ ├── main.c 
 │ ├── missions.c 
 │ └── utils.c 

@@ -5,8 +5,11 @@ CC = gcc
 # options of compilations, debug and warnings to define
 CFLAGS = -Wall -Wextra -Iinclude
 
+# link to the raylib library
+LDFLAGS = -lraylib -lopengl32 -lgdi32 -lwinmm
+
 # souce files to update
-SRC = src/main.c src/graph.c
+SRC = src/main.c src/graph.c src/missions.c src/utils.c src/interface.c
 
 # object files
 OBJ = $(SRC:.c=.o)
@@ -19,7 +22,7 @@ all: $(EXEC)
 
 # compilation of the executable
 $(EXEC): $(OBJ)
-	$(CC) -o $@ $^ $(CFLAGS)
+	$(CC) -o $@ $^ $(CFLAGS) $(LDFLAGS)
 
 # clean object files
 clean:

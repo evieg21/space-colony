@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "graph.h" // Includes graph structure and function prototypes
+#include "interface.h" // Includes graphical interface with raylib
 
 int main() {
     Graph g; // Define a new graph structure
