@@ -10,9 +10,8 @@ optimize supply delivery using graph algorithms.
 
 **List of Status :**
 
-![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
-![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-f5b08e?labelColor=f78a54&style=for-the-badge)
+![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge) ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 ![DELAYED](https://img.shields.io/badge/DELAYED-%E2%9A%A0%EF%B8%8F-ff7a7a?labelColor=fc5151&style=for-the-badge) 
 
 #### Mission 1: Route Assessment 
@@ -111,13 +110,13 @@ Use examples liberally, and show the expected output if you can. It's helpful to
 
 ## Built with
 
-![Visual Studio Code](https://img.shields.io/badge/Visual%20Studio%20Code-0078d7.svg?logo=visual-studio-code&logoColor=white)
+![Visual Studio Code](https://img.shields.io/badge/Visual%20Studio%20Code-%3C/%3E-b5dfff?labelColor=78c2fa&style=for-the-badge)
 * [Visual Studio Code](https://code.visualstudio.com) - Code Editor
 
-![RayLib](https://img.shields.io/badge/RAYLIB-FFFFFF?style=for-the-badge&logo=raylib&logoColor=black)
+![Raylib](https://img.shields.io/badge/Raylib-%E2%9A%99%EF%B8%8F-c4c4c4?labelColor=a1a1a1&style=for-the-badge&logo=raylib&logoColor=white)
 * [Raylib Graphics library](https://www.raylib.com/) - Graphics library 
 
-![GitLab](https://img.shields.io/badge/gitlab-%23181717.svg?logo=gitlab&logoColor=white)
+![GitLab](https://img.shields.io/badge/GitLab-%F0%9F%93%9C-ffa77a?labelColor=FC6D26&style=for-the-badge&logo=GitLab&logoColor=white)
 * [Gitlab ESIEA](https://gitlab.esiea.fr/) - Version control
 
 
