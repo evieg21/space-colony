@@ -74,8 +74,9 @@ In charge :
 To complete later..
 
 ## Language
+
 ![language](https://img.shields.io/badge/language-%F0%9F%94%8E-7e9fc4?labelColor=00599C&style=for-the-badge&logo=C)
-**C language** 
+* **C language** 
 
 ## Getting started
 
