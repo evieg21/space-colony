@@ -11,7 +11,8 @@ optimize supply delivery using graph algorithms.
 **List of Status :**
 
 ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
-![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge) ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
+![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
+![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 ![DELAYED](https://img.shields.io/badge/DELAYED-%E2%9A%A0%EF%B8%8F-ff7a7a?labelColor=fc5151&style=for-the-badge) 
 
 #### Mission 1: Route Assessment 
@@ -73,8 +74,8 @@ In charge :
 To complete later..
 
 ## Language
-
-* **C language** ![C](https://img.shields.io/badge/c-%2300599C.svg?logo=c&logoColor=white)
+![language](https://img.shields.io/badge/language-%F0%9F%94%8E-7e9fc4?labelColor=00599C&style=for-the-badge&logo=C)
+* **C language** 
 
 ## Getting started
 
@@ -127,4 +128,5 @@ Use examples liberally, and show the expected output if you can. It's helpful to
 
 ## Project status
 
-![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-f5b08e?labelColor=f78a54&style=for-the-badge)  =>  **In progress ! ^^**
+![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
+  =>  **In progress ! ^^**
