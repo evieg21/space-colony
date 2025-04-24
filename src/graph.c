@@ -41,6 +41,16 @@ void add_edge(Graph* g, int from, int to, float dist, Condition cond, int cap) {
     g->vertices[from].edges = e;
 }
 
+// Function to convert type condition into their string type equivalent
+const char* condition_to_str(Condition cond) {
+    switch (cond) {
+        case FUNCTIONAL: return "Functional";
+        case DAMAGED: return "Damaged";
+        case DESTROYED: return "Destroyed";
+        default: return "Unknown";
+    }
+}
+
 // Displays all routes (edges) in the graph along with their properties
 void display_routes(const Graph* g) {
     // Iterate through each vertex
@@ -49,8 +59,8 @@ void display_routes(const Graph* g) {
 
         //Iterate through all edges of the current vertex
         for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
-            printf("  -> %s (dist: %.2f, cond: %d, cap: %d)\n",
-                g->vertices[e->to].name, e->distance, e->condition, e->capacity);
+            printf("  -> %s (distance: %.2f h, condition: %s, capacity: %d drones/hour)\n",
+                g->vertices[e->to].name, e->distance, condition_to_str(e->condition), e->capacity);
         }
     }
 }

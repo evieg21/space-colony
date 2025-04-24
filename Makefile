@@ -6,7 +6,7 @@ CC = gcc
 CFLAGS = -Wall -Wextra -Iinclude
 
 # link to the raylib library
-LDFLAGS = -lraylib -lopengl32 -lgdi32 -lwinmm
+LDFLAGS = $(shell pkg-config --cflags --libs raylib) -lm
 
 # souce files to update
 SRC = src/main.c src/graph.c src/missions.c src/utils.c src/interface.c
