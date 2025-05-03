@@ -74,6 +74,9 @@ In charge :
 First test displaying a graph of 50 vertices with Raylib
 ![graph-test50](/uploads/63d9dfe6f70c2c012aa026df82b27f70/graph-test50.png)
 
+Test displaying a graph of 10 vertices with Raylib
+![graph-test10](/uploads/b7ae830bf4a7322fe20b9599dae87b09/graph-test10.png)
+
 ## Language
 
 ![language](https://img.shields.io/badge/language-%F0%9F%94%8E-7e9fc4?labelColor=00599C&style=for-the-badge&logo=C)
