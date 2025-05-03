@@ -39,6 +39,40 @@ void dijkstra(Graph* g, int start, float dist[], int prev[]) {
     }
 }
 
+void update_edge_condition(Graph* g, int from, int to, int condition) {
+    for (int i = 0; i < g->num_edges[from]; i++) {
+        if (g->edges[from][i].to == to) {
+            g->edges[from][i].condition = condition;
+            break;
+        }
+    }
+
+    // If the graph is undirected, also update the reverse edge
+    for (int i = 0; i < g->num_edges[to]; i++) {
+        if (g->edges[to][i].to == from) {
+            g->edges[to][i].condition = condition;
+            break;
+        }
+    }
+}
+
+void reroute_on_failure(Graph* g, int from, int to, int target_station) {
+    update_edge_condition(g, from, to, DESTROYED);
+
+    float dist[MAX_VERTICES];
+    int prev[MAX_VERTICES];
+
+    dijkstra(g, MAIN_DOME_ID, dist, prev);
+
+    if (dist[target_station] == INF) {
+        printf("No alternate path to station %d.\n", target_station);
+    } else {
+        printf("Alternate path to station %d found with cost %.1f:\n", target_station, dist[target_station]);
+        print_path(prev, target_station);
+    }
+}
+
+
 void print_path(int prev[], int target) {
     if (prev[target] == -1) {
         printf("%d ", target);
