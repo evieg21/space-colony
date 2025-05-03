@@ -10,7 +10,7 @@ int main() {
     //Function to generate a test graph
     generate_test_graph(&g, 50);
 
-    /* Old test graph creations
+    /* Old test graph creation
     // Add vertices of diferent names to the graph
     add_vertex(&g, "Dome 1");
     add_vertex(&g, "Research Station 1");

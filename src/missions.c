@@ -33,7 +33,7 @@ void generate_test_graph(Graph* g, int vertex_count) {
     }
 }
 
-// Missions 1 :
+// Missions 1 : Route Assessment
 // Depth-First Search (DFS) to explore reachable vertices
 void dfs(const Graph* g, int current, bool* visited) {
     visited[current] = true; // Define the current vertex as visited

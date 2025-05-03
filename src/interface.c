@@ -42,9 +42,25 @@ void draw_graph(const Graph* g) {
     // Draw the vertices
     for (int i = 0; i < g->size; ++i) {
         DrawCircleV(node_positions[i], NODE_RADIUS, DARKBLUE);
-        DrawText(g->vertices[i].name, node_positions[i].x + 15, node_positions[i].y, 10, BLACK);
+        DrawText(g->vertices[i].name, node_positions[i].x + 15, node_positions[i].y, 10, WHITE);
     }
 }
+
+void draw_legend() {
+    int x = 20;
+    int y = SCREEN_HEIGHT - 60;
+    int spacing = 130;
+
+    DrawRectangle(x, y, 20, 20, GREEN);
+    DrawText("Functional", x + 30, y + 2, 16, WHITE);
+
+    DrawRectangle(x + spacing, y, 20, 20, ORANGE);
+    DrawText("Damaged", x + spacing + 30, y + 2, 16, WHITE);
+
+    DrawRectangle(x + spacing * 2, y, 20, 20, RED);
+    DrawText("Destroyed", x + spacing * 2 + 30, y + 2, 16, WHITE);
+}
+
 
 // Function to launch the graphical user interface
 void launch_gui(Graph* g) {
@@ -60,10 +76,13 @@ void launch_gui(Graph* g) {
         // Start drawing on the screen
         BeginDrawing();
         // Clear the screen with a white background
-        ClearBackground(RAYWHITE);
+        ClearBackground(BLACK);
 
         // Draw a graph
         draw_graph(g);
+
+        // Draw the legend
+        draw_legend();
 
         // End drawing for this frame
         EndDrawing();
