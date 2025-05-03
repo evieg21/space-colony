@@ -22,10 +22,10 @@ In charge : **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
 3. List unreachable stations post-solar storm. 
 
 -> Status : ![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
--> Notes : ...
+-> Notes : create a system to genrate a graph with random value in order to apply the mission 1 on it
 
 #### Mission 2: Supply Zone Identification
-In charge : 
+In charge : **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
 1. Find groups of stations where supplies can be rerouted internally (no need to pass by a station belonging to a different group).
 
 -> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
@@ -36,18 +36,18 @@ In charge : **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 1. Compute shortest paths from the main dome to all stations. 
 2. If a route fails, suggest alternate paths in real time.
 
--> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
--> Notes : ...
+-> Status : ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
+-> Notes : Choose djikstra algorithm (in order to find the shortest path according to a precise vertex)
 
 #### Mission 4: Critical Route Shielding 
-In charge :
+In charge : **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 1. Identify routes to shield from radiation to ensure full connectivity at minimal cost. 
 
 -> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
 -> Notes : ...
 
 #### Mission 5: Robot Fleet Allocation 
-In charge :
+In charge : **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 1. Each route has a limited drone capacity. Maximize robot deliveries to stations, respecting route capacities and urgency (medical > oxygen > food). 
 2. Prioritize stations and display allocated robots. 
 
@@ -55,7 +55,7 @@ In charge :
 -> Notes : ...
 
 #### Mission 6: Drone Inspection Scheduling 
-In charge :
+In charge : **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
 1. Schedule drone inspections to avoid conflicts (no two drones at the same station 
 simultaneously).
 
@@ -63,7 +63,9 @@ simultaneously).
 -> Notes : ...
 
 #### Bonus 1: Drone Tour Optimization 
-In charge :
+In charge : 
+* **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
+* **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 1. Plan a drone tour that inspects all functional routes in one trip, if possible.
 
 -> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
