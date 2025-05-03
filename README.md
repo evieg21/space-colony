@@ -71,7 +71,8 @@ In charge :
 
 ## Visuals
 
-To complete later..
+First test displaying a graph of 50 vertices with Raylib
+![graph-test50](/uploads/63d9dfe6f70c2c012aa026df82b27f70/graph-test50.png)
 
 ## Language
 
