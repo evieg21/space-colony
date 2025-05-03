@@ -21,7 +21,7 @@ In charge : **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
 2. Identify all stations reachable from the main dome (account for damaged routes). 
 3. List unreachable stations post-solar storm. 
 
--> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
+-> Status : ![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
 -> Notes : ...
 
 #### Mission 2: Supply Zone Identification

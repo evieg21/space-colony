@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "graph.h" // Includes graph structure and function prototypes
+#include "missions.h"
 #include "interface.h" // Includes graphical interface with raylib
 
 int main() {
@@ -31,7 +32,9 @@ int main() {
     reachable_stations(&g, 0);
     printf("\n");
     unreachable_stations(&g, 0);
+    printf("\n");
 
-    launch_gui(); // maybe to modify
+    launch_gui(&g); // call my interface with my graph (maybe to modify)
+
     return 0;
 }
