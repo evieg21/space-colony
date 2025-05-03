@@ -18,7 +18,14 @@ int main() {
     add_edge(&g, 0, 3, 2.0, DAMAGED, 10);
 
     // Display all routes (with their characteristics) from each vertex
+    printf("All routes:\n");
     display_routes(&g);
+
+    // Display reachable and unreachable stations from the main dome.
+    printf("\n");
+    reachable_stations(&g, 0);
+    printf("\n");
+    unreachable_stations(&g, 0);
 
     launch_gui(); // maybe to modify
     return 0;

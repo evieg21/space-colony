@@ -1,0 +1,16 @@
+#ifndef MISSIONS_H
+#define MISSIONS_H
+
+#include "graph.h" // Include the graph definitions used in mission functions
+
+
+//Mission 1 :
+// Displays all stations that can be reached from the given starting vertex
+// Ignores destroyed routes during traversal
+void reachable_stations(const Graph* g, int start);
+
+// Displays all stations that cannot be reached from the given starting vertex
+// Only functional or damaged routes are considered accessible
+void unreachable_stations(const Graph* g, int start);
+
+#endif
