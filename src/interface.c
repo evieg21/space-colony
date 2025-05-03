@@ -7,6 +7,18 @@
 #define SCREEN_HEIGHT 800
 #define NODE_RADIUS 12
 
+typedef enum {
+    MENU_SCREEN,
+    MISSION1_SCREEN,
+    MISSION2_SCREEN,
+    /*MISSION3_SCREEN,
+    MISSION4_SCREEN,
+    MISSION5_SCREEN,
+    MISSION6_SCREEN,
+    BONUS1_SCREEN,*/
+} ScreenState;
+
+
 Vector2 node_positions[MAX_VERTICES];  // Position partially computed for each vertex
 
 void compute_node_positions(const Graph* g) {
@@ -67,9 +79,10 @@ void launch_gui(Graph* g) {
 
     // Create a window with width 800, height 600, and a title
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Space Colony Network");
-
     // Set the game loop to run at 60 frames per second (FPS)
     SetTargetFPS(60);
+
+    ScreenState currentScreen = MENU_SCREEN;
 
     // Main rendering loop: runs until the window is closed
     while (!WindowShouldClose()) {
@@ -78,12 +91,46 @@ void launch_gui(Graph* g) {
         // Clear the screen with a white background
         ClearBackground(BLACK);
 
-        // Draw a graph
-        draw_graph(g);
+        switch (currentScreen) {
+            case MENU_SCREEN:
+                DrawText("Select a Mission:", 350, 100, 24, GREEN);
+        
+                if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 200, 300, 40 })) {
+                    DrawRectangle(350, 200, 300, 40, LIGHTGRAY);
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION1_SCREEN;
+                } else {
+                    DrawRectangle(350, 200, 300, 40, GRAY);
+                }
+                DrawText("Mission 1: Routes", 370, 210, 20, WHITE);
+        
+                if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 260, 300, 40 })) {
+                    DrawRectangle(350, 260, 300, 40, LIGHTGRAY);
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION2_SCREEN;
+                } else {
+                    DrawRectangle(350, 260, 300, 40, GRAY);
+                }
+                DrawText("Mission 2: Zones", 370, 270, 20, WHITE);
+                break;
 
-        // Draw the legend
-        draw_legend();
+            case MISSION1_SCREEN:
+                // Draw a graph
+                draw_graph(g);
+                // Draw the legend
+                draw_legend();
+                DrawText("Press [ESC] to return", 20, 20, 20, GRAY);
+                if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
+                break;
+            
+            case MISSION2_SCREEN:
+                //draw_supply_zones(g);  // À créer pour afficher les zones
+                DrawText("Press [ESC] to return", 20, 20, 20, GRAY);
+                if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
+                break;
 
+            // We can add the next missions here
+
+
+        }
         // End drawing for this frame
         EndDrawing();
     }
