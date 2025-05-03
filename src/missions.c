@@ -1,5 +1,36 @@
+#include <stdlib.h>
 #include <stdbool.h>
+#include <time.h>
 #include "graph.h"
+
+//Function to generate a test graph
+const char* random_name_prefix[] = {"Dome", "Station", "Depot"};
+#define PREFIX_COUNT 3
+
+void generate_test_graph(Graph* g, int vertex_count) {
+    srand(time(NULL));
+
+    // Add of vertices
+    for (int i = 0; i < vertex_count; ++i) {
+        char name[50];
+        snprintf(name, sizeof(name), "%s_%d", random_name_prefix[rand() % PREFIX_COUNT], i);
+        add_vertex(g, name);
+    }
+
+    // Add of edges
+    for (int i = 0; i < vertex_count; ++i) {
+        int edges = 2 + rand() % 3;  // 2 to 4 connexions by vertex
+        for (int j = 0; j < edges; ++j) {
+            int to = rand() % vertex_count;
+            if (to != i) {
+                float dist = 1.0f + (rand() % 50) / 10.0f;  // 1.0 à 6.0 h
+                Condition cond = rand() % 3;  // FUNCTIONAL, DAMAGED, DESTROYED
+                int cap = 5 + rand() % 16;   // 5 to 20 drones/h
+                add_edge(g, i, to, dist, cond, cap);
+            }
+        }
+    }
+}
 
 // Missions 1 :
 // Depth-First Search (DFS) to explore reachable vertices

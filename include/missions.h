@@ -3,6 +3,8 @@
 
 #include "graph.h" // Include the graph definitions used in mission functions
 
+//Function to generate a test graph
+void generate_test_graph(Graph* g, int vertex_count);
 
 //Mission 1 :
 // Displays all stations that can be reached from the given starting vertex

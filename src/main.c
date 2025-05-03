@@ -6,6 +6,10 @@ int main() {
     Graph g; // Define a new graph structure
     init_graph(&g); // Initialize this graph with size equal to 0
 
+    //Function to generate a test graph
+    generate_test_graph(&g, 50);
+
+    /* Old test graph creations
     // Add vertices of diferent names to the graph
     add_vertex(&g, "Dome 1");
     add_vertex(&g, "Research Station 1");
@@ -15,7 +19,8 @@ int main() {
     // Add directed eges thus the routes from one vertex to another
     add_edge(&g, 0, 1, 2.5, FUNCTIONAL, 10);
     add_edge(&g, 0, 2, 3.0, DAMAGED, 5);
-    add_edge(&g, 0, 3, 2.0, DAMAGED, 10);
+    add_edge(&g, 0, 3, 2.0, DAMAGED, 10); 
+    */
 
     // Display all routes (with their characteristics) from each vertex
     printf("All routes:\n");
