@@ -15,4 +15,8 @@ void reachable_stations(const Graph* g, int start);
 // Only functional or damaged routes are considered accessible
 void unreachable_stations(const Graph* g, int start);
 
+//Mission 3 :
+void dijkstra(Graph* g, int start, float dist[], int prev[]);
+void print_path(int prev[], int target);
+
 #endif

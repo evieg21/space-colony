@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include "raylib.h" // Includes Raylib library for graphics and window management
 #include "graph.h" // Includes graph structures and function prototypes
+#include "missions.h"
 #include <math.h>
 
 #define SCREEN_WIDTH 1000
@@ -11,8 +12,8 @@ typedef enum {
     MENU_SCREEN,
     MISSION1_SCREEN,
     MISSION2_SCREEN,
-    /*MISSION3_SCREEN,
-    MISSION4_SCREEN,
+    MISSION3_SCREEN,
+    /*MISSION4_SCREEN,
     MISSION5_SCREEN,
     MISSION6_SCREEN,
     BONUS1_SCREEN,*/
@@ -73,6 +74,29 @@ void draw_legend() {
     DrawText("Destroyed", x + spacing * 2 + 30, y + 2, 16, WHITE);
 }
 
+void draw_shortest_path(Graph* g, int target, const int prev[]) {
+    int path[MAX_VERTICES];
+    int len = 0;
+
+    // Recreate the path
+    for (int v = target; v != -1; v = prev[v]) {
+        path[len++] = v;
+    }
+
+    // Display the edges of the path
+    for (int i = len - 1; i > 0; i--) {
+        int from = path[i];
+        int to = path[i - 1];
+        DrawLineEx(node_positions[from], node_positions[to], 4.0f, SKYBLUE);
+    }
+
+    // Display the vertices of the path
+    for (int i = 0; i < len; i++) {
+        DrawCircleV(node_positions[path[i]], NODE_RADIUS + 4, SKYBLUE);
+        DrawCircleV(node_positions[path[i]], NODE_RADIUS, DARKBLUE);
+        DrawText(g->vertices[path[i]].name, node_positions[path[i]].x + 15, node_positions[path[i]].y, 10, WHITE);
+    }
+}
 
 // Function to launch the graphical user interface
 void launch_gui(Graph* g) {
@@ -110,6 +134,13 @@ void launch_gui(Graph* g) {
                     DrawRectangle(350, 260, 300, 40, GRAY);
                 }
                 DrawText("Mission 2: Zones", 370, 270, 20, WHITE);
+                if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 320, 300, 40 })) {
+                    DrawRectangle(350, 320, 300, 40, LIGHTGRAY);
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION3_SCREEN;
+                } else {
+                    DrawRectangle(350, 320, 300, 40, GRAY);
+                }
+                DrawText("Mission 3: Paths", 370, 330, 20, WHITE);
                 break;
 
             case MISSION1_SCREEN:
@@ -122,8 +153,23 @@ void launch_gui(Graph* g) {
                 break;
             
             case MISSION2_SCREEN:
-                //draw_supply_zones(g);  // À créer pour afficher les zones
+                //draw_supply_zones(g);
                 DrawText("Press [ESC] to return", 20, 20, 20, GRAY);
+                if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
+                break;
+
+            case MISSION3_SCREEN:
+                // Dijkstra from MAIN_DOME_ID (ex: 0)
+                float dist[MAX_VERTICES];
+                int prev[MAX_VERTICES];
+                dijkstra(g, 0, dist, prev);
+                
+                draw_graph(g);                // display the basic graph
+                draw_shortest_path(g, 5, prev);  // to station 5 (modifiable)
+                draw_legend();
+
+                DrawText("Chemin vers Station 5", 20, 20, 20, WHITE);
+                DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 break;
 

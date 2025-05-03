@@ -8,7 +8,7 @@ int main() {
     init_graph(&g); // Initialize this graph with size equal to 0
 
     //Function to generate a test graph
-    generate_test_graph(&g, 50);
+    generate_test_graph(&g, 20);
 
     /* Old test graph creation
     // Add vertices of diferent names to the graph
