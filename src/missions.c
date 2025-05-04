@@ -77,6 +77,7 @@ void unreachable_stations(const Graph* g, int start) {
         }
     }
 }
+
 // Mission 2 : Supply Zone Identification
 static void dfs_zone(const Graph* g, int v, bool* visited, int* zone_ids, int zone_id) {
     visited[v] = true;

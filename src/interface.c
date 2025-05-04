@@ -155,7 +155,7 @@ void launch_gui(Graph* g) {
     while (!WindowShouldClose()) {
         // Start drawing on the screen
         BeginDrawing();
-        // Clear the screen with a white background
+        // Clear the screen with a black background
         ClearBackground(BLACK);
 
         switch (currentScreen) {
