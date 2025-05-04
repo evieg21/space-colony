@@ -77,7 +77,54 @@ void unreachable_stations(const Graph* g, int start) {
         }
     }
 }
+// Mission 2 : Supply Zone Identification
+static void dfs_zone(const Graph* g, int v, bool* visited, int* zone_ids, int zone_id) {
+    visited[v] = true;
+    zone_ids[v] = zone_id;
 
+    for (Edge* e = g->vertices[v].edges; e != NULL; e = e->next) {
+        if (e->condition != DESTROYED && !visited[e->to]) {
+            dfs_zone(g, e->to, visited, zone_ids, zone_id);
+        }
+    }
+}
+
+void find_supply_zones(const Graph* g) {
+    bool visited[MAX_VERTICES] = { false };
+    int zone_ids[MAX_VERTICES] = { 0 };
+    int zone_id = 1;
+
+    for (int i = 0; i < g->size; ++i) {
+        if (!visited[i]) {
+            dfs_zone(g, i, visited, zone_ids, zone_id);
+            zone_id++;
+        }
+    }
+
+    printf("=== Supply Zones Identified ===\n");
+    for (int z = 1; z < zone_id; ++z) {
+        printf("Zone %d:\n", z);
+        for (int i = 0; i < g->size; ++i) {
+            if (zone_ids[i] == z) {
+                printf("  - %s\n", g->vertices[i].name);
+            }
+        }
+    }
+}
+
+int get_supply_zones(const Graph* g, int zone_ids[]) {
+    bool visited[MAX_VERTICES] = { false };
+    int zone_id = 1;
+
+    for (int i = 0; i < g->size; ++i) {
+        if (!visited[i]) {
+            dfs_zone(g, i, visited, zone_ids, zone_id);
+            zone_id++;
+        }
+    }
+
+    return zone_id - 1;  // total number of zones
+}
 
 // Mission 3 : Optimal Supply Paths
 void dijkstra(Graph* g, int start, float dist[], int prev[]) {

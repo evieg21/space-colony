@@ -15,6 +15,11 @@ void reachable_stations(const Graph* g, int start);
 // Only functional or damaged routes are considered accessible
 void unreachable_stations(const Graph* g, int start);
 
+//Mission 2 :
+void find_supply_zones(const Graph* g);
+int get_supply_zones(const Graph* g, int zone_ids[]);
+
+
 //Mission 3 :
 void dijkstra(Graph* g, int start, float dist[], int prev[]);
 void print_path(int prev[], int target);

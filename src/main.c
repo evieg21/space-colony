@@ -23,6 +23,7 @@ int main() {
     add_edge(&g, 0, 3, 2.0, DAMAGED, 10); 
     */
 
+    //Mission 1:
     // Display all routes (with their characteristics) from each vertex
     printf("All routes:\n");
     display_routes(&g);
@@ -32,6 +33,10 @@ int main() {
     reachable_stations(&g, 0);
     printf("\n");
     unreachable_stations(&g, 0);
+    printf("\n");
+
+    //Mission 2:
+    find_supply_zones(&g);
     printf("\n");
 
     launch_gui(&g); // call my interface with my graph (maybe to modify)

@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include "raylib.h" // Includes Raylib library for graphics and window management
 #include "graph.h" // Includes graph structures and function prototypes
@@ -35,6 +36,7 @@ void compute_node_positions(const Graph* g) {
     }
 }
 
+//Mission 1:
 void draw_graph(const Graph* g) {
     compute_node_positions(g);
 
@@ -74,6 +76,47 @@ void draw_legend() {
     DrawText("Destroyed", x + spacing * 2 + 30, y + 2, 16, WHITE);
 }
 
+//Mission 2:
+void draw_supply_zones(const Graph* g) {
+    compute_node_positions(g);
+
+    int zone_ids[MAX_VERTICES];
+    int zone_count = get_supply_zones(g, zone_ids);
+
+    Color zone_colors[] = {
+        RED, ORANGE, GREEN, BLUE, PURPLE, YELLOW, MAROON, DARKGREEN, DARKBLUE,
+        SKYBLUE, VIOLET, DARKBROWN, LIME, PINK, GOLD
+    };
+    int color_count = sizeof(zone_colors) / sizeof(Color);
+
+    // Draw valid edges
+    for (int i = 0; i < g->size; ++i) {
+        for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
+            if (e->condition != DESTROYED) {
+                DrawLineV(node_positions[i], node_positions[e->to], GRAY);
+            }
+        }
+    }
+
+    // Draw the vertices by zone
+    for (int i = 0; i < g->size; ++i) {
+        Color c = zone_colors[(zone_ids[i] - 1) % color_count];
+        DrawCircleV(node_positions[i], NODE_RADIUS + 4, c);
+        DrawCircleV(node_positions[i], NODE_RADIUS, DARKBLUE);
+        DrawText(g->vertices[i].name, node_positions[i].x + 15, node_positions[i].y, 10, WHITE);
+    }
+
+    //Text details
+    char buffer[64];
+    snprintf(buffer, sizeof(buffer), "Detected %d supply zone%s", zone_count,
+             (zone_count > 1 ? "s" : ""));
+    DrawText(buffer, 20, 20, 20, WHITE);
+    DrawText("Each color = one supply zone", 20, SCREEN_HEIGHT - 80, 16, GRAY);
+    DrawText("Only functional or damaged links shown", 20, SCREEN_HEIGHT - 60, 16, GRAY);
+
+}
+
+//Mission 3:
 void draw_shortest_path(Graph* g, int target, const int prev[]) {
     int path[MAX_VERTICES];
     int len = 0;
@@ -153,8 +196,8 @@ void launch_gui(Graph* g) {
                 break;
             
             case MISSION2_SCREEN:
-                //draw_supply_zones(g);
-                DrawText("Press [ESC] to return", 20, 20, 20, GRAY);
+                draw_supply_zones(g);
+                DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 break;
 
@@ -169,6 +212,8 @@ void launch_gui(Graph* g) {
                 draw_legend();
 
                 DrawText("Chemin vers Station 5", 20, 20, 20, WHITE);
+                DrawRectangle(20 + 130 * 3, SCREEN_HEIGHT - 60, 20, 20, SKYBLUE);
+                DrawText("Shortest Path", 20 + 130 * 3 + 30, SCREEN_HEIGHT - 60 + 2, 16, WHITE);
                 DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 break;
