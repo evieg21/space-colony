@@ -268,12 +268,12 @@ void launch_gui(Graph* g) {
                 break;
 
             case MISSION3_SCREEN:
-                // Dijkstra from MAIN_DOME_ID (ex: 0)
+                // Dijkstra method for optimal path
                 float dist[MAX_VERTICES];
                 int prev[MAX_VERTICES];
 
                 
-                compute_node_positions(g);  // pour centrer les icônes
+                compute_node_positions(g);  // center vertices images
                 
                 // --- drop-down menu START
                 if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 30, 80, 200, 30 })) {
@@ -317,7 +317,7 @@ void launch_gui(Graph* g) {
                     }
                 }
                 
-                // Calcul du chemin
+                // calculation of the chemin
                 dijkstra(g, selectedStart, dist, prev);
                 draw_graph(g);
                 draw_shortest_path(g, selectedEnd, prev);
