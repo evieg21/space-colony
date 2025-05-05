@@ -36,8 +36,9 @@ In charge : **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 1. Compute shortest paths from the main dome to all stations. 
 2. If a route fails, suggest alternate paths in real time.
 
--> Status : ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
--> Notes : Choose djikstra algorithm (in order to find the shortest path according to a precise vertex)
+-> Status : ![DELAYED](https://img.shields.io/badge/DELAYED-%E2%9A%A0%EF%B8%8F-ff7a7a?labelColor=fc5151&style=for-the-badge) 
+-> Notes : Choose djikstra algorithm (in order to find the shortest path according to a precise vertex).
+TO CORRECT : Optimisation problems for the path to be efficient according to the condition.
 
 #### Mission 4: Critical Route Shielding 
 In charge : **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
