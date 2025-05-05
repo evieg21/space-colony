@@ -144,8 +144,13 @@ void draw_shortest_path(Graph* g, int target, const int prev[]) {
 // Function to launch the graphical user interface
 void launch_gui(Graph* g) {
 
+    Texture2D space0;
+
     // Create a window with width 800, height 600, and a title
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Space Colony Network");
+    
+    space0 = LoadTexture("assets/FondSpaceDet1.png");
+    
     // Set the game loop to run at 60 frames per second (FPS)
     SetTargetFPS(60);
 
@@ -160,8 +165,18 @@ void launch_gui(Graph* g) {
 
         switch (currentScreen) {
             case MENU_SCREEN:
-                DrawText("Select a Mission:", 350, 100, 24, GREEN);
-        
+                DrawTexturePro(
+                    space0,
+                    (Rectangle){ 0, 0, space0.width, space0.height },  // source (entière image)
+                    (Rectangle){ 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },                  // destination (toute fenêtre)
+                    (Vector2){ 0, 0 },
+                    0.0f,
+                    WHITE
+                );
+                
+
+                DrawText("Select a Mission:", 350, 100, 24, PINK);
+
                 if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 200, 300, 40 })) {
                     DrawRectangle(350, 200, 300, 40, LIGHTGRAY);
                     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION1_SCREEN;
@@ -225,6 +240,8 @@ void launch_gui(Graph* g) {
         // End drawing for this frame
         EndDrawing();
     }
+
+    UnloadTexture(space0);
 
     // Close the window and free resources when the loop ends
     CloseWindow();

@@ -72,6 +72,8 @@ In charge :
 -> Notes : ...
 
 ## Visuals
+Main menu first visual
+![MainMenu0](/uploads/7b39975dd3d12ed8fc0f2bad113a59b5/MainMenu0.png)
 
 Test displaying a graph of 10 vertices with Raylib
 ![graph-test10](/uploads/b7ae830bf4a7322fe20b9599dae87b09/graph-test10.png)
