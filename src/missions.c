@@ -5,8 +5,11 @@
 #include "graph.h"
 #include "missions.h"
 #include <string.h>
+#include <limits.h>
+
 
 #define INF 1e9
+#define INF2 INT_MAX
 
 //Function to generate a test graph
 const char* random_name_prefix[] = {"Dome", "Station", "Depot"};
@@ -158,7 +161,7 @@ void dijkstra(Graph* g, int start, float dist[], int prev[]) {
     dist[start] = 0;
 
     for (int count = 0; count < g->size - 1; count++) {
-        int u = -1;
+        int u = -1;§/
         float min = INF;
 
         // Find the unvisited vertex with the smallest distance
@@ -243,3 +246,55 @@ void print_path(int prev[], int target) {
     printf("-> %d ", target);
 }
 
+//Mission 4
+
+void mst_prim(const Graph* g) {
+    int parent[MAX_VERTICES];  // Stores MST
+    int key[MAX_VERTICES];     // Cost of including vertex in MST
+    bool inMST[MAX_VERTICES];  // Whether vertex is in MST
+
+    for (int i = 0; i < g->size; i++) {
+        key[i] = INF2;
+        inMST[i] = false;
+    }
+
+    key[0] = 0;      // Start from vertex 0
+    parent[0] = -1;  // Root has no parent
+
+    for (int count = 0; count < g->size - 1; count++) {
+        int min = INF, u = -1;
+
+        // Pick the min key vertex not yet included in MST
+        for (int v = 0; v < g->size; v++) {
+            if (!inMST[v] && key[v] < min) {
+                min = key[v];
+                u = v;
+            }
+        }
+
+        if (u == -1) break;
+        inMST[u] = true;
+
+        // Update adjacent vertices of u
+        Edge* e = g->vertices[u].edges;
+        while (e != NULL) {
+            int v = e->to;
+            if (!inMST[v] && e->distance < key[v]) {
+                key[v] = e->distance;
+                parent[v] = u;
+            }
+            e = e->next;
+        }
+    }
+
+    printf("\n*** Minimum Spanning Tree (Shielded Routes) ***\n");
+    float total = 0;
+    for (int i = 1; i < g->size; i++) {
+        printf("Route from %s to %s (Cost = %.2f)\n",
+            g->vertices[parent[i]].name,
+            g->vertices[i].name,
+            key[i]);
+        total += key[i];
+    }
+    printf("Total shielding cost: %.2f\n", total);
+}
