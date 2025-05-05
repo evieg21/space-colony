@@ -271,25 +271,59 @@ void launch_gui(Graph* g) {
                 // Dijkstra from MAIN_DOME_ID (ex: 0)
                 float dist[MAX_VERTICES];
                 int prev[MAX_VERTICES];
+
                 
-                draw_graph(g);                // display the basic graph
+                compute_node_positions(g);  // pour centrer les icônes
                 
-                int start = find_vertex_by_label(g, "Dome", 0);
-                int end = find_vertex_by_label(g, "Station", 5);
-                
-                if (start != -1 && end != -1) {
-                    dijkstra(g, start, dist, prev);
-                    draw_shortest_path(g, end, prev);
-                
-                    DrawText("Path from Dome_0 to Station_5", 20, 20, 20, WHITE);
+                // --- drop-down menu START
+                if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 30, 80, 200, 30 })) {
+                    DrawRectangle(30, 80, 200, 30, DARKGRAY);
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) showStartList = !showStartList;
                 } else {
-                    DrawText("Dome_0 or Station_5 not found on the graph", 20, 20, 20, RED);
+                    DrawRectangle(30, 80, 200, 30, GRAY);
+                }
+                DrawText(TextFormat("Start: %s", g->vertices[selectedStart].name), 35, 88, 16, WHITE);
+                
+                if (showStartList) {
+                    for (int i = 0; i < g->size; i++) {
+                        Rectangle item = { 30, 110 + i * 25, 200, 25 };
+                        DrawRectangleRec(item, (i == selectedStart) ? BLUE : DARKGRAY);
+                        DrawText(g->vertices[i].name, item.x + 5, item.y + 5, 14, WHITE);
+                        if (CheckCollisionPointRec(GetMousePosition(), item) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                            selectedStart = i;
+                            showStartList = false;
+                        }
+                    }
                 }
                 
+                // --- drop-down menu END
+                if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 260, 80, 200, 30 })) {
+                    DrawRectangle(260, 80, 200, 30, DARKGRAY);
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) showEndList = !showEndList;
+                } else {
+                    DrawRectangle(260, 80, 200, 30, GRAY);
+                }
+                DrawText(TextFormat("End: %s", g->vertices[selectedEnd].name), 265, 88, 16, WHITE);
                 
+                if (showEndList) {
+                    for (int i = 0; i < g->size; i++) {
+                        Rectangle item = { 260, 110 + i * 25, 200, 25 };
+                        DrawRectangleRec(item, (i == selectedEnd) ? BLUE : DARKGRAY);
+                        DrawText(g->vertices[i].name, item.x + 5, item.y + 5, 14, WHITE);
+                        if (CheckCollisionPointRec(GetMousePosition(), item) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                            selectedEnd = i;
+                            showEndList = false;
+                        }
+                    }
+                }
+                
+                // Calcul du chemin
+                dijkstra(g, selectedStart, dist, prev);
+                draw_graph(g);
+                draw_shortest_path(g, selectedEnd, prev);
                 draw_legend();
-
-
+                
+                DrawText("Click to select a route", 30, 40, 20, WHITE);
                 DrawRectangle(20 + 130 * 3, SCREEN_HEIGHT - 60, 20, 20, SKYBLUE);
                 DrawText("Shortest Path", 20 + 130 * 3 + 30, SCREEN_HEIGHT - 60 + 2, 16, WHITE);
                 DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
