@@ -4,6 +4,7 @@
 #include "graph.h" // Includes graph structures and function prototypes
 #include "missions.h"
 #include <math.h>
+#include <string.h>
 
 #define SCREEN_WIDTH 1000
 #define SCREEN_HEIGHT 800
@@ -19,6 +20,16 @@ typedef enum {
     MISSION6_SCREEN,
     BONUS1_SCREEN,*/
 } ScreenState;
+
+Texture2D space0;
+Texture2D domeTex;
+Texture2D stationTex;
+Texture2D depotTex;
+
+int selectedStart = 0;
+int selectedEnd = 1;
+bool showStartList = false;
+bool showEndList = false;
 
 
 Vector2 node_positions[MAX_VERTICES];  // Position partially computed for each vertex
@@ -56,8 +67,20 @@ void draw_graph(const Graph* g) {
 
     // Draw the vertices
     for (int i = 0; i < g->size; ++i) {
-        DrawCircleV(node_positions[i], NODE_RADIUS, DARKBLUE);
-        DrawText(g->vertices[i].name, node_positions[i].x + 15, node_positions[i].y, 10, WHITE);
+        Texture2D icon;
+        if (strstr(g->vertices[i].name, "Dome"))
+            icon = domeTex;
+        else if (strstr(g->vertices[i].name, "Depot"))
+            icon = depotTex;
+        else
+            icon = stationTex;
+        
+        // Centrer l’image sur le point
+        DrawTexture(icon, node_positions[i].x - icon.width/2, node_positions[i].y - icon.height/2, WHITE);
+        
+        // Afficher le nom à côté si besoin
+        DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 10, WHITE);
+        
     }
 }
 
@@ -101,9 +124,23 @@ void draw_supply_zones(const Graph* g) {
     // Draw the vertices by zone
     for (int i = 0; i < g->size; ++i) {
         Color c = zone_colors[(zone_ids[i] - 1) % color_count];
-        DrawCircleV(node_positions[i], NODE_RADIUS + 4, c);
-        DrawCircleV(node_positions[i], NODE_RADIUS, DARKBLUE);
-        DrawText(g->vertices[i].name, node_positions[i].x + 15, node_positions[i].y, 10, WHITE);
+        Texture2D icon;
+        if (strstr(g->vertices[i].name, "Dome"))
+            icon = domeTex;
+        else if (strstr(g->vertices[i].name, "Depot"))
+            icon = depotTex;
+        else
+            icon = stationTex;
+        
+        // color circle by zone
+        DrawCircleV(node_positions[i], NODE_RADIUS + 9, c);
+
+        // Center the image on the point
+        DrawTexture(icon, node_positions[i].x - icon.width/2, node_positions[i].y - icon.height/2, WHITE);
+        
+        // Display the name
+        DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 10, WHITE);
+        
     }
 
     //Text details
@@ -135,22 +172,36 @@ void draw_shortest_path(Graph* g, int target, const int prev[]) {
 
     // Display the vertices of the path
     for (int i = 0; i < len; i++) {
-        DrawCircleV(node_positions[path[i]], NODE_RADIUS + 4, SKYBLUE);
-        DrawCircleV(node_positions[path[i]], NODE_RADIUS, DARKBLUE);
-        DrawText(g->vertices[path[i]].name, node_positions[path[i]].x + 15, node_positions[path[i]].y, 10, WHITE);
+        int v = path[i];
+
+        // color circle light blue 
+        DrawCircleV(node_positions[v], NODE_RADIUS + 9, SKYBLUE);
+
+        // Vertices with images
+        Texture2D icon;
+        if (strstr(g->vertices[v].name, "Dome"))
+            icon = domeTex;
+        else if (strstr(g->vertices[v].name, "Depot"))
+            icon = depotTex;
+        else
+            icon = stationTex;
+
+        DrawTexture(icon, node_positions[v].x - icon.width / 2, node_positions[v].y - icon.height / 2, WHITE);
+        //DrawText(g->vertices[v].name, node_positions[v].x + 15, node_positions[v].y, 10, WHITE);    
     }
 }
 
 // Function to launch the graphical user interface
 void launch_gui(Graph* g) {
 
-    Texture2D space0;
-
     // Create a window with width 800, height 600, and a title
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Space Colony Network");
     
     space0 = LoadTexture("assets/FondSpaceDet1.png");
-    
+    domeTex = LoadTexture("assets/dome.png");
+    stationTex = LoadTexture("assets/station.png");
+    depotTex = LoadTexture("assets/depot.png");
+
     // Set the game loop to run at 60 frames per second (FPS)
     SetTargetFPS(60);
 
@@ -175,13 +226,13 @@ void launch_gui(Graph* g) {
                 );
                 
 
-                DrawText("Select a Mission:", 350, 100, 24, PINK);
+                DrawText("Select a Mission :", 350, 100, 24, PINK);
 
                 if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 200, 300, 40 })) {
                     DrawRectangle(350, 200, 300, 40, LIGHTGRAY);
                     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION1_SCREEN;
                 } else {
-                    DrawRectangle(350, 200, 300, 40, GRAY);
+                    DrawRectangle(350, 200, 300, 40, DARKBLUE);
                 }
                 DrawText("Mission 1: Routes", 370, 210, 20, WHITE);
         
@@ -189,14 +240,14 @@ void launch_gui(Graph* g) {
                     DrawRectangle(350, 260, 300, 40, LIGHTGRAY);
                     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION2_SCREEN;
                 } else {
-                    DrawRectangle(350, 260, 300, 40, GRAY);
+                    DrawRectangle(350, 260, 300, 40, DARKBLUE);
                 }
                 DrawText("Mission 2: Zones", 370, 270, 20, WHITE);
                 if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 320, 300, 40 })) {
                     DrawRectangle(350, 320, 300, 40, LIGHTGRAY);
                     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION3_SCREEN;
                 } else {
-                    DrawRectangle(350, 320, 300, 40, GRAY);
+                    DrawRectangle(350, 320, 300, 40, DARKBLUE);
                 }
                 DrawText("Mission 3: Paths", 370, 330, 20, WHITE);
                 break;
@@ -220,13 +271,25 @@ void launch_gui(Graph* g) {
                 // Dijkstra from MAIN_DOME_ID (ex: 0)
                 float dist[MAX_VERTICES];
                 int prev[MAX_VERTICES];
-                dijkstra(g, 0, dist, prev);
                 
                 draw_graph(g);                // display the basic graph
-                draw_shortest_path(g, 5, prev);  // to station 5 (modifiable)
+                
+                int start = find_vertex_by_label(g, "Dome", 0);
+                int end = find_vertex_by_label(g, "Station", 5);
+                
+                if (start != -1 && end != -1) {
+                    dijkstra(g, start, dist, prev);
+                    draw_shortest_path(g, end, prev);
+                
+                    DrawText("Path from Dome_0 to Station_5", 20, 20, 20, WHITE);
+                } else {
+                    DrawText("Dome_0 or Station_5 not found on the graph", 20, 20, 20, RED);
+                }
+                
+                
                 draw_legend();
 
-                DrawText("Chemin vers Station 5", 20, 20, 20, WHITE);
+
                 DrawRectangle(20 + 130 * 3, SCREEN_HEIGHT - 60, 20, 20, SKYBLUE);
                 DrawText("Shortest Path", 20 + 130 * 3 + 30, SCREEN_HEIGHT - 60 + 2, 16, WHITE);
                 DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
@@ -242,6 +305,10 @@ void launch_gui(Graph* g) {
     }
 
     UnloadTexture(space0);
+    UnloadTexture(domeTex);
+    UnloadTexture(stationTex);
+    UnloadTexture(depotTex);
+
 
     // Close the window and free resources when the loop ends
     CloseWindow();

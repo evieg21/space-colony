@@ -4,6 +4,7 @@
 #include <time.h>
 #include "graph.h"
 #include "missions.h"
+#include <string.h>
 
 #define INF 1e9
 
@@ -199,6 +200,17 @@ void reroute_on_failure(Graph* g, int from, int to, int target_station) {
     }
 }
 
+int find_vertex_by_label(Graph* g, const char* prefix, int number) {
+    char expected[64];
+    snprintf(expected, sizeof(expected), "%s_%d", prefix, number);
+
+    for (int i = 0; i < g->size; ++i) {
+        if (strcmp(g->vertices[i].name, expected) == 0) {
+            return i;
+        }
+    }
+    return -1;  // Not found
+}
 
 void print_path(int prev[], int target) {
     if (prev[target] == -1) {
