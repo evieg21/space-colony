@@ -4,7 +4,7 @@
 void dijkstra(Graph* g, int start, float dist[], int prev[]) {
     int visited[MAX_VERTICES] = {0};
 
-    for (int i = 0; i < MAX_VERTICES; i++) {
+    for (int i = 0; i < g->size; i++) {
         dist[i] = INF;
         prev[i] = -1;
     }
@@ -21,20 +21,19 @@ void dijkstra(Graph* g, int start, float dist[], int prev[]) {
             }
         }
 
-        if (u == -1) break; // No more reachable nodes
+        if (u == -1) break;
         visited[u] = 1;
 
-        Edge* e = g->vertices[u].edges;
-        while (e != NULL) {
-            int v = e->to;
-            if (e->condition != DESTROYED && !visited[v]) {
-                float alt = dist[u] + e->distance;
+        for (int i = 0; i < g->num_edges[u]; i++) {
+            int v = g->edges[u][i].to;
+            float weight = g->edges[u][i].distance;
+            if (g->edges[u][i].condition != DESTROYED && !visited[v]) {
+                float alt = dist[u] + weight;
                 if (alt < dist[v]) {
                     dist[v] = alt;
                     prev[v] = u;
                 }
             }
-            e = e->next;
         }
     }
 }
