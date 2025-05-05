@@ -15,10 +15,29 @@ const char* random_name_prefix[] = {"Dome", "Station", "Depot"};
 void generate_test_graph(Graph* g, int vertex_count) {
     srand(time(NULL));
 
-    // Add of vertices
-    for (int i = 0; i < vertex_count; ++i) {
+    // Create the main vertices
+    add_vertex(g, "Dome_0");
+    add_vertex(g, "Station_0");
+    add_vertex(g, "Depot_0");
+    
+    // counter 
+    int dome_count = 1;
+    int station_count = 1;
+    int depot_count = 1;
+
+    // Add of other vertices randomly named
+    for (int i = 3; i < vertex_count; ++i) {
+        int type = rand() % 3;
         char name[50];
-        snprintf(name, sizeof(name), "%s_%d", random_name_prefix[rand() % PREFIX_COUNT], i);
+
+        if (type == 0) {
+            snprintf(name, sizeof(name), "Dome_%d", dome_count++);
+        } else if (type == 1) {
+            snprintf(name, sizeof(name), "Station_%d", station_count++);
+        } else {
+            snprintf(name, sizeof(name), "Depot_%d", depot_count++);
+        }
+
         add_vertex(g, name);
     }
 
