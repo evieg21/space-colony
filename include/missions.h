@@ -21,7 +21,7 @@ int get_supply_zones(const Graph* g, int zone_ids[]);
 
 
 //Mission 3 :
-void dijkstra(Graph* g, int start, float dist[], int prev[]);
+void dijkstra(Graph* g, int start, float dist[], int prev[]){;
 int find_vertex_by_label(Graph* g, const char* prefix, int number);
 void print_path(int prev[], int target);
 
