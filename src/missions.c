@@ -175,12 +175,20 @@ void dijkstra(Graph* g, int start, float dist[], int prev[]) {
         while (e != NULL) {
             int v = e->to;
             if (e->condition != DESTROYED && !visited[v]) {
-                float alt = dist[u] + e->distance;
+                float weight = e->distance;
+            
+                // Apply a penalty for damaged edges
+                if (e->condition == DAMAGED) {
+                    weight *= 1.5f;  // You can tweak this multiplier
+                }
+            
+                float alt = dist[u] + weight;
                 if (alt < dist[v]) {
                     dist[v] = alt;
                     prev[v] = u;
                 }
             }
+                    
             e = e->next;
         }
     }
