@@ -161,7 +161,6 @@ void dijkstra(Graph* g, int start, float dist[], int prev[]) {
         int u = -1;
         float min = INF;
 
-        // Find the unvisited vertex with the smallest distance
         for (int i = 0; i < g->size; i++) {
             if (!visited[i] && dist[i] < min) {
                 min = dist[i];
@@ -169,25 +168,22 @@ void dijkstra(Graph* g, int start, float dist[], int prev[]) {
             }
         }
 
-        if (u == -1) break; // No more reachable nodes
+        if (u == -1) break;
         visited[u] = 1;
 
-        // Traverse all neighbors of vertex u
-        Edge* e = g->vertices[u].edges;
-        while (e != NULL) {
-            int v = e->to;
-            if (e->condition != DESTROYED && !visited[v]) {
-                float alt = dist[u] + e->distance;
+        for (int i = 0; i < g->num_edges[u]; i++) {
+            int v = g->edges[u][i].to;
+            float weight = g->edges[u][i].distance;
+            if (g->edges[u][i].condition != DESTROYED && !visited[v]) {
+                float alt = dist[u] + weight;
                 if (alt < dist[v]) {
                     dist[v] = alt;
                     prev[v] = u;
                 }
             }
-            e = e->next;
         }
     }
 }
-
 
 void update_edge_condition(Graph* g, int from, int to, int condition) {
     for (Edge* e = g->vertices[from].edges; e != NULL; e = e->next) {
