@@ -99,8 +99,8 @@ void draw_graph(const Graph* g) {
             icon = stationTex;
         
         // Center the image on the point
+        DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 15, WHITE);
         DrawTexture(icon, node_positions[i].x - icon.width / 2, node_positions[i].y - icon.height / 2, WHITE);
-        DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 10, WHITE);
     }
 }
 
@@ -197,7 +197,7 @@ void draw_supply_zones(const Graph* g) {
         DrawTexture(icon, node_positions[i].x - icon.width/2, node_positions[i].y - icon.height/2, WHITE);
         
         // Display the name
-        DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 10, WHITE);
+        DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 15, WHITE);
         
     }
 
@@ -318,6 +318,7 @@ void launch_gui(Graph* g) {
                 // Draw the legend
                 draw_selected_route_info(g);
                 draw_legend();
+                DrawText("Click on a route for details", 40, 20, 20, WHITE);
                 DrawText("Press [ESC] to return", 20, 20, 20, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 break;
