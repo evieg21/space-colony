@@ -35,16 +35,14 @@ bool showEndList = false;
 Vector2 node_positions[MAX_VERTICES];  // Position partially computed for each vertex
 
 void compute_node_positions(const Graph* g) {
-    int cols = ceil(sqrt(g->size));
-    int spacingX = SCREEN_WIDTH / (cols + 1);
-    int spacingY = SCREEN_HEIGHT / (cols + 1);
-
+    int radius = 300;
+    int centerX = SCREEN_WIDTH / 2;
+    int centerY = SCREEN_HEIGHT / 2;
     for (int i = 0; i < g->size; ++i) {
-        int row = i / cols;
-        int col = i % cols;
+        float angle = (2 * PI * i) / g->size;
         node_positions[i] = (Vector2){
-            (col + 1) * spacingX,
-            (row + 1) * spacingY
+            centerX + radius * cosf(angle),
+            centerY + radius * sinf(angle)
         };
     }
 }
