@@ -6,6 +6,9 @@
 #include <math.h>
 #include <string.h>
 
+bool is_point_near_line(Vector2 p, Vector2 a, Vector2 b, float threshold);
+
+
 #define SCREEN_WIDTH 1000
 #define SCREEN_HEIGHT 800
 #define NODE_RADIUS 12
@@ -25,6 +28,10 @@ Texture2D space0;
 Texture2D domeTex;
 Texture2D stationTex;
 Texture2D depotTex;
+
+bool routeSelected = false;
+int selectedFrom = -1;
+int selectedTo = -1;
 
 int selectedStart = 0;
 int selectedEnd = 1;
@@ -47,11 +54,11 @@ void compute_node_positions(const Graph* g) {
     }
 }
 
-//Mission 1:
+// Mission 1: Graph with route selection
 void draw_graph(const Graph* g) {
     compute_node_positions(g);
 
-    // Draw the edges
+    // Draw the edges (routes)
     for (int i = 0; i < g->size; ++i) {
         for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
             Color c;
@@ -61,11 +68,27 @@ void draw_graph(const Graph* g) {
                 case DESTROYED: c = RED; break;
                 default: c = GRAY; break;
             }
-            DrawLineV(node_positions[i], node_positions[e->to], c);
+
+            // Highlight the selected route
+            if (routeSelected && selectedFrom == i && selectedTo == e->to) {
+                DrawLineEx(node_positions[i], node_positions[e->to], 6.0f, Fade(c, 0.6f)); // Highlight
+            } else {
+                DrawLineV(node_positions[i], node_positions[e->to], c);
+            }
+
+            // Detection of click on route
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                Vector2 mouse = GetMousePosition();
+                if (is_point_near_line(mouse, node_positions[i], node_positions[e->to], 5.0f)) {
+                    routeSelected = true;
+                    selectedFrom = i;
+                    selectedTo = e->to;
+                }
+            }
         }
     }
 
-    // Draw the vertices
+    // Draw the vertices (icons)
     for (int i = 0; i < g->size; ++i) {
         Texture2D icon;
         if (strstr(g->vertices[i].name, "Dome"))
@@ -75,14 +98,31 @@ void draw_graph(const Graph* g) {
         else
             icon = stationTex;
         
-        // Centrer l’image sur le point
-        DrawTexture(icon, node_positions[i].x - icon.width/2, node_positions[i].y - icon.height/2, WHITE);
-        
-        // Afficher le nom à côté si besoin
+        // Center the image on the point
+        DrawTexture(icon, node_positions[i].x - icon.width / 2, node_positions[i].y - icon.height / 2, WHITE);
         DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 10, WHITE);
-        
     }
 }
+
+void draw_selected_route_info(const Graph* g) {
+    if (routeSelected && selectedFrom != -1 && selectedTo != -1) {
+        Edge* selectedEdge = NULL;
+        for (Edge* e = g->vertices[selectedFrom].edges; e != NULL; e = e->next) {
+            if (e->to == selectedTo) {
+                selectedEdge = e;
+                break;
+            }
+        }
+
+        if (selectedEdge) {
+            DrawText(TextFormat("Route: %s to %s", g->vertices[selectedFrom].name, g->vertices[selectedTo].name), SCREEN_WIDTH-300, 40, 16, WHITE);
+            DrawText(TextFormat("Condition: %s", condition_to_str(selectedEdge->condition)), SCREEN_WIDTH-300, 60, 16, WHITE);
+            DrawText(TextFormat("Distance: %.2f h", selectedEdge->distance), SCREEN_WIDTH-300, 80, 16, WHITE);
+            DrawText(TextFormat("Capacity: %d drones/hour", selectedEdge->capacity), SCREEN_WIDTH-300, 100, 16, WHITE);
+        }
+    }
+}
+ 
 
 void draw_legend() {
     int x = 20;
@@ -98,6 +138,24 @@ void draw_legend() {
     DrawRectangle(x + spacing * 2, y, 20, 20, RED);
     DrawText("Destroyed", x + spacing * 2 + 30, y + 2, 16, WHITE);
 }
+
+bool is_point_near_line(Vector2 p, Vector2 a, Vector2 b, float threshold) {
+    float dx = b.x - a.x;
+    float dy = b.y - a.y;
+    float len = sqrtf(dx * dx + dy * dy);
+
+    float projection = ((p.x - a.x) * dx + (p.y - a.y) * dy) / (len * len);
+    if (projection < 0 || projection > 1) return false;
+
+    Vector2 closest = {
+        a.x + projection * dx,
+        a.y + projection * dy
+    };
+
+    float dist = sqrtf((closest.x - p.x) * (closest.x - p.x) + (closest.y - p.y) * (closest.y - p.y));
+    return dist <= threshold;
+}
+
 
 //Mission 2:
 void draw_supply_zones(const Graph* g) {
@@ -214,6 +272,7 @@ void launch_gui(Graph* g) {
         BeginDrawing();
         // Clear the screen with a black background
         ClearBackground(BLACK);
+        
 
         switch (currentScreen) {
             case MENU_SCREEN:
@@ -257,6 +316,7 @@ void launch_gui(Graph* g) {
                 // Draw a graph
                 draw_graph(g);
                 // Draw the legend
+                draw_selected_route_info(g);
                 draw_legend();
                 DrawText("Press [ESC] to return", 20, 20, 20, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
@@ -323,7 +383,7 @@ void launch_gui(Graph* g) {
                 draw_graph(g);
                 draw_shortest_path(g, selectedEnd, prev);
                 draw_legend();
-                
+                draw_selected_route_info(g);
                 DrawText("Click to select a route", 30, 40, 20, WHITE);
                 DrawRectangle(20 + 130 * 3, SCREEN_HEIGHT - 60, 20, 20, SKYBLUE);
                 DrawText("Shortest Path", 20 + 130 * 3 + 30, SCREEN_HEIGHT - 60 + 2, 16, WHITE);
