@@ -196,6 +196,7 @@ void launch_gui(Graph* g) {
 
     // Create a window with width 800, height 600, and a title
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Space Colony Network");
+    SetExitKey(0);
     
     space0 = LoadTexture("assets/FondSpaceDet1.png");
     domeTex = LoadTexture("assets/dome.png");
