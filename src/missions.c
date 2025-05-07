@@ -151,7 +151,7 @@ int get_supply_zones(const Graph* g, int zone_ids[]) {
 void dijkstra(Graph* g, int start, float dist[], int prev[]) {
     int visited[MAX_VERTICES] = {0};
 
-    for (int i = 0; i < g->size; i++) {
+    for (int i = 0; i < MAX_VERTICES; i++) {
         dist[i] = INF;
         prev[i] = -1;
     }
@@ -168,19 +168,20 @@ void dijkstra(Graph* g, int start, float dist[], int prev[]) {
             }
         }
 
-        if (u == -1) break;
+        if (u == -1) break; // No more reachable nodes
         visited[u] = 1;
 
-        for (int i = 0; i < g->num_edges[u]; i++) {
-            int v = g->edges[u][i].to;
-            float weight = g->edges[u][i].distance;
-            if (g->edges[u][i].condition != DESTROYED && !visited[v]) {
-                float alt = dist[u] + weight;
+        Edge* e = g->vertices[u].edges;
+        while (e != NULL) {
+            int v = e->to;
+            if (e->condition != DESTROYED && !visited[v]) {
+                float alt = dist[u] + e->distance;
                 if (alt < dist[v]) {
                     dist[v] = alt;
                     prev[v] = u;
                 }
             }
+            e = e->next;
         }
     }
 }
