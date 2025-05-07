@@ -2,9 +2,17 @@
 #include "graph.h" // Includes graph structure and function prototypes
 #include "missions.h"
 #include "interface.h" // Includes graphical interface with raylib
+#include <stdbool.h>
+
 
 int main() {
     Graph g; // Define a new graph structure
+    char reachableList[MAX_VERTICES][50];
+    char unreachableList[MAX_VERTICES][50];
+    int reachableCount = 0;
+    int unreachableCount = 0;
+    bool visited[MAX_VERTICES];
+
     init_graph(&g); // Initialize this graph with size equal to 0
 
     //Function to generate a test graph
@@ -30,9 +38,8 @@ int main() {
 
     // Display reachable and unreachable stations from the main dome.
     printf("\n");
-    reachable_stations(&g, 0);
-    printf("\n");
-    unreachable_stations(&g, 0);
+    reachable_and_unreachable_stations(&g, 0, visited, reachableList, &reachableCount, unreachableList, &unreachableCount);
+
     printf("\n");
 
     //Mission 2:

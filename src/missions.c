@@ -70,33 +70,32 @@ void dfs(const Graph* g, int current, bool* visited) {
     }
 }
 
-// Displays all stations reachable from the starting vertex
-void reachable_stations(const Graph* g, int start) {
-    bool visited[MAX_VERTICES] = { false }; // Keep track of visited vertices
-    dfs(g, start, visited);// Run DFS from the starting vertex
-
-    printf("Reachable stations from %s:\n", g->vertices[start].name);
+// Collect reachable and unreachable stations from Dome_0
+void reachable_and_unreachable_stations(const Graph* g, int start, bool* visited, char reachableList[][50], int* reachableCount, char unreachableList[][50], int* unreachableCount) {
+    // Initialize all vertices as not visited
     for (int i = 0; i < g->size; ++i) {
-        // List all vertices visited and skip the starting vertex itself
-        if (i != start && visited[i]) {
-            printf("  - %s\n", g->vertices[i].name);
+        visited[i] = false;
+    }
+
+    // Start the DFS (Depth-First Search)
+    dfs(g, start, visited);
+
+    // Collect reachable and unreachable stations
+    *reachableCount = 0;
+    *unreachableCount = 0;
+    for (int i = 0; i < g->size; ++i) {
+        if (i == start) continue;  // Ignore the starting point
+
+        if (visited[i]) {
+            snprintf(reachableList[*reachableCount], 50, "%s", g->vertices[i].name);
+            (*reachableCount)++;
+        } else {
+            snprintf(unreachableList[*unreachableCount], 50, "%s", g->vertices[i].name);
+            (*unreachableCount)++;
         }
     }
 }
 
-// Displays all stations NOT reachable from the starting vertex
-void unreachable_stations(const Graph* g, int start) {
-    bool visited[MAX_VERTICES] = { false }; // Keep track of visited vertices
-    dfs(g, start, visited); // Run DFS from the starting vertex
-
-    printf("Unreachable stations from %s:\n", g->vertices[start].name);
-    for (int i = 0; i < g->size; ++i) {
-        // List all vertices not visited (except the start)
-        if (i != start && !visited[i]) {
-            printf("  - %s\n", g->vertices[i].name);
-        }
-    }
-}
 
 // Mission 2 : Supply Zone Identification
 static void dfs_zone(const Graph* g, int v, bool* visited, int* zone_ids, int zone_id) {

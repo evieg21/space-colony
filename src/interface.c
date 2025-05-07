@@ -33,6 +33,23 @@ bool routeSelected = false;
 int selectedFrom = -1;
 int selectedTo = -1;
 
+char reachableList[MAX_VERTICES][50];
+char unreachableList[MAX_VERTICES][50];
+int reachableCount = 0;
+int unreachableCount = 0;
+
+bool draggingReachableScroll = false;
+bool draggingUnreachableScroll = false;
+
+bool showReachableList = false;
+bool showUnreachableList = false;
+
+// for scroll bars
+float reachableScroll = 0;
+float unreachableScroll = 0;
+const int ITEM_HEIGHT = 20;  // Height of each elements of the list
+const int LIST_MAX_HEIGHT = 300; // Maximal height of the lists
+
 int selectedStart = 0;
 int selectedEnd = 1;
 bool showStartList = false;
@@ -318,7 +335,111 @@ void launch_gui(Graph* g) {
                 // Draw the legend
                 draw_selected_route_info(g);
                 draw_legend();
-                DrawText("Click on a route for details", 40, 20, 20, WHITE);
+                DrawText("Click on a route for details", 20, 40, 20, WHITE);
+
+                // Calculate reachable and unreachable stations from the main dome (Dome_0)
+                bool visited[MAX_VERTICES];
+                reachable_and_unreachable_stations(g, 0, visited, reachableList, &reachableCount, unreachableList, &unreachableCount);
+
+                // Display reachable stations
+                Rectangle reachableHeader = { 20, 80, 200, 30 };
+                DrawRectangleRec(reachableHeader, DARKGREEN);
+                DrawText("Reachable Stations", 25, 88, 16, WHITE);
+                    
+                if (CheckCollisionPointRec(GetMousePosition(), reachableHeader) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                    showReachableList = !showReachableList;
+                }
+
+                if (showReachableList) {
+                    Rectangle reachableBox = { 20, 110, 200, 5 * ITEM_HEIGHT };
+                    DrawRectangleRec(reachableBox, DARKGRAY);
+                    DrawRectangleLinesEx(reachableBox, 2, WHITE);
+
+                    int maxVisible = 5;
+                    int maxOffset = reachableCount - maxVisible;
+                    if (maxOffset < 0) maxOffset = 0;
+            
+                    for (int i = 0; i < maxVisible && i < reachableCount; i++) {
+                        int index = i + (int)reachableScroll;
+                        if (index >= reachableCount) break;
+                        DrawText(reachableList[index], 25, 115 + i * ITEM_HEIGHT, 16, WHITE);
+                    }
+
+                    // Scroll bar for reachable stations
+                    Rectangle scrollBar = { 220, 110, 10, 5 * ITEM_HEIGHT };
+                    DrawRectangleRec(scrollBar, GRAY);
+                    Rectangle scrollThumb = { 220, 110 + (reachableScroll / (reachableCount - maxVisible)) * (5 * ITEM_HEIGHT - 10), 10, 10 };
+                    DrawRectangleRec(scrollThumb, WHITE);
+
+            
+                    if (CheckCollisionPointRec(GetMousePosition(), scrollThumb) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                        draggingReachableScroll = true;
+                    }
+            
+                    if (draggingReachableScroll) {
+                        if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) draggingReachableScroll = false;
+            
+                        Vector2 mouse = GetMousePosition();
+                        float newScroll = (mouse.y - 110) / (5 * ITEM_HEIGHT - 10) * maxOffset;
+                        reachableScroll = newScroll < 0 ? 0 : (newScroll > maxOffset ? maxOffset : newScroll);
+                    }
+
+                    // Scroll with mouse scroll wheel
+                    reachableScroll -= GetMouseWheelMove();
+                    if (reachableScroll < 0) reachableScroll = 0;
+                    if (reachableScroll > maxOffset) reachableScroll = maxOffset;
+                }
+
+
+                // Display unreachable stations
+                Rectangle unreachableHeader = { 20, 260, 200, 30 };
+                DrawRectangleRec(unreachableHeader, MAROON);
+                DrawText("Unreachable Stations", 25, 268, 16, WHITE);
+
+                if (CheckCollisionPointRec(GetMousePosition(), unreachableHeader) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                    showUnreachableList = !showUnreachableList;
+                }
+
+                if (showUnreachableList) {
+                    Rectangle unreachableBox = { 20, 290, 200, 5 * ITEM_HEIGHT };
+                    DrawRectangleRec(unreachableBox, DARKGRAY);
+                    DrawRectangleLinesEx(unreachableBox, 2, WHITE);
+            
+                    int maxVisible = 5;
+                    int maxOffset = unreachableCount - maxVisible;
+                    if (maxOffset < 0) maxOffset = 0;
+            
+                    for (int i = 0; i < maxVisible && i < unreachableCount; i++) {
+                        int index = i + (int)unreachableScroll;
+                        if (index >= unreachableCount) break;
+                        DrawText(unreachableList[index], 25, 295 + i * ITEM_HEIGHT, 16, WHITE);
+                    }
+            
+            
+                    // Scroll bar for unreachable stations
+                    Rectangle scrollBar = { 220, 290, 10, 5 * ITEM_HEIGHT };
+                    DrawRectangleRec(scrollBar, GRAY);
+                    Rectangle scrollThumb = { 220, 290 + (unreachableScroll / (unreachableCount - maxVisible)) * (5 * ITEM_HEIGHT - 10), 10, 10 };
+                    DrawRectangleRec(scrollThumb, WHITE);
+
+            
+                    if (CheckCollisionPointRec(GetMousePosition(), scrollThumb) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                        draggingUnreachableScroll = true;
+                    }
+            
+                    if (draggingUnreachableScroll) {
+                        if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) draggingUnreachableScroll = false;
+            
+                        Vector2 mouse = GetMousePosition();
+                        float newScroll = (mouse.y - 290) / (5 * ITEM_HEIGHT - 10) * maxOffset;
+                        unreachableScroll = newScroll < 0 ? 0 : (newScroll > maxOffset ? maxOffset : newScroll);
+                    }
+                    // Scroll with mouse scroll wheel
+                    unreachableScroll -= GetMouseWheelMove();
+                    if (unreachableScroll < 0) unreachableScroll = 0;
+                    if (unreachableScroll > maxOffset) unreachableScroll = maxOffset;
+                }
+
                 DrawText("Press [ESC] to return", 20, 20, 20, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 break;
