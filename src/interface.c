@@ -18,8 +18,8 @@ typedef enum {
     MISSION1_SCREEN,
     MISSION2_SCREEN,
     MISSION3_SCREEN,
-    /*MISSION4_SCREEN,
-    MISSION5_SCREEN,
+    MISSION4_SCREEN,
+    /*MISSION5_SCREEN,
     MISSION6_SCREEN,
     BONUS1_SCREEN,*/
 } ScreenState;
@@ -327,6 +327,14 @@ void launch_gui(Graph* g) {
                     DrawRectangle(350, 320, 300, 40, DARKBLUE);
                 }
                 DrawText("Mission 3: Paths", 370, 330, 20, WHITE);
+
+                if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 380, 300, 40 })) {
+                    DrawRectangle(350, 380, 300, 40, LIGHTGRAY);
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION4_SCREEN;
+                } else {
+                    DrawRectangle(350, 380, 300, 40, DARKBLUE);
+                }
+                DrawText("Mission 4: Connectivity", 370, 390, 20, WHITE);      
                 break;
 
             case MISSION1_SCREEN:
@@ -513,6 +521,19 @@ void launch_gui(Graph* g) {
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 break;
 
+                case MISSION4_SCREEN:
+                // Background
+                DrawTexturePro(
+                    space0,
+                    (Rectangle){ 0, 0, space0.width, space0.height },
+                    (Rectangle){ 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },
+                    (Vector2){ 0, 0 },
+                    0.0f,
+                    WHITE
+                );
+
+                DrawText("Mission 4: Work in Progress à ajouter", 300, 100, 30, LIGHTGRAY);
+                break;
             // We can add the next missions here
 
 

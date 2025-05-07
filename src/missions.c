@@ -247,3 +247,59 @@ void print_path(int prev[], int target) {
     printf("-> %d ", target);
 }
 
+// Mission 4 : Identify routes to shield (ensure connectivity)
+void mst_prim(const Graph* g) {
+    int parent[MAX_VERTICES];   // Stores MST tree
+    float key[MAX_VERTICES];    // Cost to include vertex in MST
+    bool inMST[MAX_VERTICES];   // Included in MST or not
+
+    for (int i = 0; i < g->size; ++i) {
+        key[i] = INF;
+        inMST[i] = false;
+        parent[i] = -1;
+    }
+
+    key[0] = 0; // Start from vertex 0
+
+    for (int count = 0; count < g->size - 1; ++count) {
+        float min = INF;
+        int u = -1;
+
+        // Find the vertex with the minimum key value not yet in MST
+        for (int v = 0; v < g->size; ++v) {
+            if (!inMST[v] && key[v] < min) {
+                min = key[v];
+                u = v;
+            }
+        }
+
+        if (u == -1) break; // Disconnected graph
+
+        inMST[u] = true;
+
+        // Update adjacent vertices of u
+        for (Edge* e = g->vertices[u].edges; e != NULL; e = e->next) {
+            int v = e->to;
+
+            if (!inMST[v] && e->condition != DESTROYED && e->distance < key[v]) {
+                key[v] = e->distance;
+                parent[v] = u;
+            }
+        }
+    }
+
+    printf("\n*** Minimum Spanning Tree (Shielded Routes) ***\n");
+    float total = 0.0f;
+    for (int i = 1; i < g->size; ++i) {
+        if (parent[i] != -1) {
+            printf("Route from %s to %s (Cost = %.2f)\n",
+                   g->vertices[parent[i]].name,
+                   g->vertices[i].name,
+                   key[i]);
+            total += key[i];
+        } else {
+            printf("Vertex %s is disconnected and cannot be shielded.\n", g->vertices[i].name);
+        }
+    }
+    printf("Total shielding cost: %.2f\n", total);
+}
