@@ -27,18 +27,23 @@ void add_vertex(Graph* g, const char* name) {
 
 // Function to add a directed edge from a vertex to an other vertex
 void add_edge(Graph* g, int from, int to, float dist, Condition cond, int cap) {
-    // Allocate memory for the new edge
-    Edge* e = malloc(sizeof(Edge));
+    // Allocate memory for the new edge (A -> B)
+    Edge* e1 = malloc(sizeof(Edge));
+    e1->to = to;
+    e1->distance = dist;
+    e1->condition = cond;
+    e1->capacity = cap;
+    e1->next = g->vertices[from].edges;
+    g->vertices[from].edges = e1;
 
-    // Set the characteristics of the edge
-    e->to = to; // Destination vertex ID
-    e->distance = dist; // Distance
-    e->condition = cond; // Condition of the route
-    e->capacity = cap; // Capacity in terms of robots and drones per hour
-
-    // Put the edge at the head of the source vertex's edge list
-    e->next = g->vertices[from].edges;
-    g->vertices[from].edges = e;
+    // Allocate memory for the reverse edge (B -> A)
+    Edge* e2 = malloc(sizeof(Edge));
+    e2->to = from;
+    e2->distance = dist;
+    e2->condition = cond;
+    e2->capacity = cap;
+    e2->next = g->vertices[to].edges;
+    g->vertices[to].edges = e2;
 }
 
 // Function to convert type condition into their string type equivalent
