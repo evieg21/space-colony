@@ -26,6 +26,7 @@ typedef enum {
 
 //variable interface
 Texture2D space0;
+Texture2D space1;
 Texture2D domeTex;
 Texture2D stationTex;
 Texture2D depotTex;
@@ -328,6 +329,7 @@ void launch_gui(Graph* g) {
     initialize_zone_colors(zone_colors, 20);
 
     space0 = LoadTexture("assets/FondSpaceDet1.png");
+    space1 = LoadTexture("assets/cyberpunkCity.png");
     domeTex = LoadTexture("assets/dome.png");
     stationTex = LoadTexture("assets/station.png");
     depotTex = LoadTexture("assets/depot.png");
@@ -392,6 +394,16 @@ void launch_gui(Graph* g) {
                 break;
 
             case MISSION1_SCREEN:
+                //background mission 1
+                DrawTexturePro(
+                    space1,
+                    (Rectangle){ 0, 0, space1.width, space1.height },  // source (full image)
+                    (Rectangle){ 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },                  // destination (all window)
+                    (Vector2){ 0, 0 },
+                    0.0f,
+                    WHITE
+                );
+
                 // Draw a graph
                 draw_graph(g);
                 // Draw the legend
