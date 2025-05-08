@@ -319,6 +319,47 @@ void draw_shortest_path(Graph* g, int target, const int prev[]) {
     }
 }
 
+// Mission 4:
+
+void DrawGraphWithMST(Graph* graph, Vector2 positions[]) {
+    // Draw the edges (including MST highlight)
+    for (int i = 0; i < graph->size; ++i) {
+        for (Edge* edge = graph->vertices[i].edges; edge != NULL; edge = edge->next) {
+            int to = edge->to;
+
+            // Avoid duplicate lines for undirected edges
+            if (i < to) {
+                Color color = Fade(GRAY, 0.3f);
+                float thickness = 2.0f;
+
+                if (edge->isInMST) {
+                    color = PURPLE;
+                    thickness = 4.0f;
+                }
+
+                DrawLineEx(positions[i], positions[to], thickness, color);
+            }
+        }
+    }
+
+    // Draw the vertices with images and labels
+    for (int i = 0; i < graph->size; ++i) {
+        Texture2D icon;
+        if (strstr(graph->vertices[i].name, "Dome"))
+            icon = domeTex;
+        else if (strstr(graph->vertices[i].name, "Depot"))
+            icon = depotTex;
+        else
+            icon = stationTex;
+
+        // Draw the icon centered on the position
+        DrawTexture(icon, positions[i].x - icon.width / 2, positions[i].y - icon.height / 2, WHITE);
+
+        // Draw the label next to the icon
+        DrawText(graph->vertices[i].name, positions[i].x + 20, positions[i].y, 15, WHITE);
+    }
+}
+
 // Function to launch the graphical user interface
 void launch_gui(Graph* g) {
 
@@ -390,7 +431,7 @@ void launch_gui(Graph* g) {
                 } else {
                     DrawRectangle(350, 380, 300, 40, DARKBLUE);
                 }
-                DrawText("Mission 4: Connectivity", 370, 390, 20, WHITE);      
+                DrawText("Mission 4: Shielding", 370, 390, 20, WHITE);      
                 break;
 
             case MISSION1_SCREEN:
@@ -588,18 +629,15 @@ void launch_gui(Graph* g) {
                 break;
 
                 case MISSION4_SCREEN:
-                // Background
-                DrawTexturePro(
-                    space0,
-                    (Rectangle){ 0, 0, space0.width, space0.height },
-                    (Rectangle){ 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },
-                    (Vector2){ 0, 0 },
-                    0.0f,
-                    WHITE
-                );
 
-                DrawText("Mission 4: Work in Progress à ajouter", 300, 100, 30, LIGHTGRAY);
+                DrawRectangle(20,20, 20, 20, PURPLE);
+                DrawText("Shortest Path", 50 , 20, 16, WHITE);
+                DrawText("Press [ESC] to return", 20, 50, 20, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
+                compute_node_positions(g);
+                mst_prim(g);  // Mark the MST edges
+                DrawGraphWithMST(g, node_positions);  // Draw the graph with MST edges in green
+
                 break;
             // We can add the next missions here
 

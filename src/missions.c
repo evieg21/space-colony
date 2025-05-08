@@ -284,10 +284,24 @@ void mst_prim(const Graph* g) {
             if (!inMST[v] && e->condition != DESTROYED && e->distance < key[v]) {
                 key[v] = e->distance;
                 parent[v] = u;
+
+                // Mark this edge as part of the MST
+                e->isInMST = true;
+
+                // Also mark the reverse edge (since it's an undirected graph)
+                Edge* reverse_edge = g->vertices[v].edges;
+                while (reverse_edge != NULL) {
+                    if (reverse_edge->to == u) {
+                        reverse_edge->isInMST = true;
+                        break;
+                    }
+                    reverse_edge = reverse_edge->next;
+                }
             }
         }
     }
 
+    // Print the MST routes and cost
     printf("\n*** Minimum Spanning Tree (Shielded Routes) ***\n");
     float total = 0.0f;
     for (int i = 1; i < g->size; ++i) {
@@ -303,3 +317,4 @@ void mst_prim(const Graph* g) {
     }
     printf("Total shielding cost: %.2f\n", total);
 }
+

@@ -26,4 +26,7 @@ void dijkstra(Graph* g, int start, float dist[], int prev[]) ;
 int find_vertex_by_label(Graph* g, const char* prefix, int number);
 void print_path(int prev[], int target);
 
+//Mission 4:
+void mst_prim(const Graph* g);
+
 #endif

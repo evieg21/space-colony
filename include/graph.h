@@ -1,5 +1,6 @@
 #ifndef GRAPH_H 
 #define GRAPH_H
+#include <stdbool.h>
 
 #define MAX_VERTICES 100  // Maximum number of vertices (stations, domes, depots) in the graph
 
@@ -13,6 +14,7 @@ typedef struct Edge {
     int to;                    // Destination vertex ID
     float distance;            // Distance or travel time in hours
     Condition condition;       // Condition of the route
+    bool isInMST;              // Boolean defining connectivity
     int capacity;              // Maximum capacity (robots/drones per hour)
     struct Edge* next;         // Pointer to the next edge (linked list structure)
 } Edge;
