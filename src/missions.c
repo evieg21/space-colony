@@ -8,10 +8,15 @@
 
 #define INF 1e9
 
+// Maximum number of drones (corresponding to the number of stations)
+#define MAX_DRONES 50
+
+// Drones used for the inspection of each station
+int drone_schedule[MAX_VERTICES];
+
 //Function to generate a test graph
 const char* random_name_prefix[] = {"Dome", "Station", "Depot"};
 #define PREFIX_COUNT 3
-
 void generate_test_graph(Graph* g, int vertex_count) {
     srand(time(NULL));
 
@@ -318,3 +323,39 @@ void mst_prim(const Graph* g) {
     printf("Total shielding cost: %.2f\n", total);
 }
 
+
+
+// Mission 6 : Drone Inspection Scheduling (Graph coloring)
+void schedule_drone_inspections(const Graph* g) {
+    // Initialise all the stations without drone (-1)
+    for (int i = 0; i < g->size; ++i) {
+        drone_schedule[i] = -1;
+    }
+
+    // Allocate drones
+    for (int i = 0; i < g->size; ++i) {
+        bool used[MAX_DRONES] = { false };
+
+        // Marked the drones used by the neighbors
+        for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
+            int neighbor = e->to;
+            if (drone_schedule[neighbor] != -1) {
+                used[drone_schedule[neighbor]] = true;
+            }
+        }
+
+        // Find the first free drone
+        for (int d = 0; d < MAX_DRONES; ++d) {
+            if (!used[d]) {
+                drone_schedule[i] = d;
+                break;
+            }
+        }
+    }
+
+    // Display the results
+    printf("\n=== Drone Inspection Schedule ===\n");
+    for (int i = 0; i < g->size; ++i) {
+        printf("%s: Drone %d\n", g->vertices[i].name, drone_schedule[i] + 1);
+    }
+}

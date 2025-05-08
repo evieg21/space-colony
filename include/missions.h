@@ -4,6 +4,11 @@
 #include "graph.h" // Include the graph definitions used in mission functions
 #include <stdbool.h>
 
+// Maximum number of drones (equal to the number of stations)
+#define MAX_DRONES 50
+
+// Array to store the drone schedule for each station
+extern int drone_schedule[MAX_VERTICES];
 
 //Function to generate a test graph
 void generate_test_graph(Graph* g, int vertex_count);
@@ -28,5 +33,8 @@ void print_path(int prev[], int target);
 
 //Mission 4:
 void mst_prim(const Graph* g);
+
+//Mission 6:
+void schedule_drone_inspections(const Graph* g);
 
 #endif

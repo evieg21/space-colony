@@ -19,9 +19,9 @@ typedef enum {
     MISSION2_SCREEN,
     MISSION3_SCREEN,
     MISSION4_SCREEN,
-    /*MISSION5_SCREEN,
+    //MISSION5_SCREEN,
     MISSION6_SCREEN,
-    BONUS1_SCREEN,*/
+    //BONUS1_SCREEN,
 } ScreenState;
 
 //variable interface
@@ -432,7 +432,17 @@ void launch_gui(Graph* g) {
                     DrawRectangle(350, 380, 300, 40, DARKBLUE);
                 }
                 DrawText("Mission 4: Shielding", 370, 390, 20, WHITE);      
-                break;
+
+                //mission 5 button menu here
+
+                if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 500, 300, 40 })) {
+                    DrawRectangle(350, 500, 300, 40, LIGHTGRAY);
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION6_SCREEN;
+                } else {
+                    DrawRectangle(350, 500, 300, 40, DARKBLUE);
+                }
+                DrawText("Mission 6: Inspection", 370, 510, 20, WHITE);
+                break;                
 
             case MISSION1_SCREEN:
                 //background mission 1
@@ -628,7 +638,7 @@ void launch_gui(Graph* g) {
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 break;
 
-                case MISSION4_SCREEN:
+            case MISSION4_SCREEN:
 
                 DrawRectangle(20,20, 20, 20, PURPLE);
                 DrawText("Routes to shield", 50 , 20, 16, WHITE);
@@ -639,7 +649,32 @@ void launch_gui(Graph* g) {
                 DrawGraphWithMST(g, node_positions);  // Draw the graph with MST edges in green
 
                 break;
+
             // We can add the next missions here
+            case MISSION6_SCREEN:
+                // Background
+                DrawTexturePro(
+                    space1,
+                    (Rectangle){ 0, 0, space1.width, space1.height },
+                    (Rectangle){ 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },
+                    (Vector2){ 0, 0 },
+                    0.0f,
+                    WHITE
+                );
+            
+                DrawText("Mission 6: Drone Inspection Scheduling", 350, 50, 24, PINK);
+                schedule_drone_inspections(g);
+            
+                // Display the results
+                for (int i = 0; i < g->size; ++i) {
+                    DrawText(TextFormat("%s: Drone %d", g->vertices[i].name, drone_schedule[i] + 1), 100, 100 + i * 20, 16, WHITE);
+                }
+            
+                DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
+                if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
+                break;
+        
+            
 
 
         }
