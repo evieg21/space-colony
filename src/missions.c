@@ -43,7 +43,7 @@ void generate_test_graph(Graph* g, int vertex_count) {
 
     // Add of edges
     for (int i = 0; i < vertex_count; ++i) {
-        int edges = 2 + rand() % 3;  // 2 to 4 connexions by vertex
+        int edges = 1 + rand() % 2;  // 1 or 2 connexions per vertex
         for (int j = 0; j < edges; ++j) {
             int to = rand() % vertex_count;
             if (to != i) {
