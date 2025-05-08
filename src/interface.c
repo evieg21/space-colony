@@ -631,7 +631,7 @@ void launch_gui(Graph* g) {
                 case MISSION4_SCREEN:
 
                 DrawRectangle(20,20, 20, 20, PURPLE);
-                DrawText("Shortest Path", 50 , 20, 16, WHITE);
+                DrawText("Routes to shield", 50 , 20, 16, WHITE);
                 DrawText("Press [ESC] to return", 20, 50, 20, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 compute_node_positions(g);
