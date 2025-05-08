@@ -24,11 +24,13 @@ typedef enum {
     BONUS1_SCREEN,*/
 } ScreenState;
 
+//variable interface
 Texture2D space0;
 Texture2D domeTex;
 Texture2D stationTex;
 Texture2D depotTex;
 
+//variables mission 1:
 bool routeSelected = false;
 int selectedFrom = -1;
 int selectedTo = -1;
@@ -50,6 +52,15 @@ float unreachableScroll = 0;
 const int ITEM_HEIGHT = 20;  // Height of each elements of the list
 const int LIST_MAX_HEIGHT = 300; // Maximal height of the lists
 
+//variables mission 2:
+int selectedZone = -1;  // No zone selected by default
+int zoneCount = 0;      // Total number of zones detected
+int zone_ids[MAX_VERTICES];  // Zone IDs for each vertex
+Color zone_colors[20];  // Maximum 20 colors
+int color_count = sizeof(zone_colors) / sizeof(Color);
+
+
+//variables mission 3:
 int selectedStart = 0;
 int selectedEnd = 1;
 bool showStartList = false;
@@ -70,6 +81,35 @@ void compute_node_positions(const Graph* g) {
         };
     }
 }
+
+// Function to obtain the colors of the supply zones
+void initialize_zone_colors(Color zone_colors[], int max_colors) {
+    Color temp_colors[] = {
+        (Color){255, 0, 0, 255},    // RED
+        (Color){255, 165, 0, 255},  // ORANGE
+        (Color){0, 255, 0, 255},    // GREEN
+        (Color){0, 0, 255, 255},    // BLUE
+        (Color){128, 0, 128, 255},  // PURPLE
+        (Color){255, 255, 0, 255},  // YELLOW
+        (Color){128, 0, 0, 255},    // MAROON
+        (Color){0, 128, 0, 255},    // DARKGREEN
+        (Color){0, 0, 139, 255},    // DARKBLUE
+        (Color){135, 206, 235, 255},// SKYBLUE
+        (Color){238, 130, 238, 255},// VIOLET
+        (Color){139, 69, 19, 255},  // DARKBROWN
+        (Color){0, 255, 127, 255},  // LIME
+        (Color){255, 105, 180, 255},// PINK
+        (Color){255, 215, 0, 255},  // GOLD
+        (Color){245, 245, 220, 255},// BEIGE
+        (Color){48, 25, 52, 255}    // DARKPURPLE
+    };
+
+    int count = sizeof(temp_colors) / sizeof(Color);
+    for (int i = 0; i < max_colors && i < count; i++) {
+        zone_colors[i] = temp_colors[i];
+    }
+}
+
 
 // Mission 1: Graph with route selection
 void draw_graph(const Graph* g) {
@@ -177,17 +217,9 @@ bool is_point_near_line(Vector2 p, Vector2 a, Vector2 b, float threshold) {
 //Mission 2:
 void draw_supply_zones(const Graph* g) {
     compute_node_positions(g);
+    zoneCount = get_supply_zones(g, zone_ids);
 
-    int zone_ids[MAX_VERTICES];
-    int zone_count = get_supply_zones(g, zone_ids);
-
-    Color zone_colors[] = {
-        RED, ORANGE, GREEN, BLUE, PURPLE, YELLOW, MAROON, DARKGREEN, DARKBLUE,
-        SKYBLUE, VIOLET, DARKBROWN, LIME, PINK, GOLD
-    };
-    int color_count = sizeof(zone_colors) / sizeof(Color);
-
-    // Draw valid edges
+    // Draw valid routes
     for (int i = 0; i < g->size; ++i) {
         for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
             if (e->condition != DESTROYED) {
@@ -196,9 +228,16 @@ void draw_supply_zones(const Graph* g) {
         }
     }
 
-    // Draw the vertices by zone
+    // Draw vertices by zone (with highlight)
     for (int i = 0; i < g->size; ++i) {
         Color c = zone_colors[(zone_ids[i] - 1) % color_count];
+        if (selectedZone != -1 && zone_ids[i] == selectedZone) {
+            DrawCircleV(node_positions[i], NODE_RADIUS + 12, Fade(c, 0.6f)); // Halo surbrillance
+        } else {
+            DrawCircleV(node_positions[i], NODE_RADIUS + 9, c);
+        }
+
+        // Display Icons
         Texture2D icon;
         if (strstr(g->vertices[i].name, "Dome"))
             icon = domeTex;
@@ -207,26 +246,39 @@ void draw_supply_zones(const Graph* g) {
         else
             icon = stationTex;
         
-        // color circle by zone
-        DrawCircleV(node_positions[i], NODE_RADIUS + 9, c);
-
-        // Center the image on the point
         DrawTexture(icon, node_positions[i].x - icon.width/2, node_positions[i].y - icon.height/2, WHITE);
-        
-        // Display the name
         DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 15, WHITE);
-        
     }
 
-    //Text details
-    char buffer[64];
-    snprintf(buffer, sizeof(buffer), "Detected %d supply zone%s", zone_count,
-             (zone_count > 1 ? "s" : ""));
-    DrawText(buffer, 20, 20, 20, WHITE);
-    DrawText("Each color = one supply zone", 20, SCREEN_HEIGHT - 80, 16, GRAY);
-    DrawText("Only functional or damaged links shown", 20, SCREEN_HEIGHT - 60, 16, GRAY);
+    // Interactive legend by zone
+    DrawRectangle(700, 20, 250, 300, Fade(BLACK, 0.6f));
+    DrawText("Supply Zones:", 710, 30, 20, WHITE);
 
+    for (int z = 1; z <= zoneCount; ++z) {
+        Color c = zone_colors[(z - 1) % color_count];
+        Rectangle zoneButton = { 710, 40 + z * 25, 200, 20 };
+        
+        // Highlight the selected zone
+        if (selectedZone == z) {
+            DrawRectangleRec(zoneButton, Fade(c, 0.5f));
+        }
+
+        DrawText(TextFormat("Zone %d", z), 715, 45 + z * 25, 16, WHITE);
+        DrawRectangle(900, 45 + z * 25, 20, 20, c);
+
+        // Click detection on a zone
+        if (CheckCollisionPointRec(GetMousePosition(), zoneButton) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            selectedZone = (selectedZone == z) ? -1 : z;
+        }
+    }
+
+    // Text details
+    char buffer[64];
+    snprintf(buffer, sizeof(buffer), "Detected %d supply zone%s", zoneCount, (zoneCount > 1 ? "s" : ""));
+    DrawText(buffer, 20, 20, 20, WHITE);
+    DrawText("-> Click on a zone to highlight", 20, 60, 20, YELLOW);
 }
+
 
 //Mission 3:
 void draw_shortest_path(Graph* g, int target, const int prev[]) {
@@ -273,6 +325,8 @@ void launch_gui(Graph* g) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Space Colony Network");
     SetExitKey(0);
     
+    initialize_zone_colors(zone_colors, 20);
+
     space0 = LoadTexture("assets/FondSpaceDet1.png");
     domeTex = LoadTexture("assets/dome.png");
     stationTex = LoadTexture("assets/station.png");
@@ -295,8 +349,8 @@ void launch_gui(Graph* g) {
             case MENU_SCREEN:
                 DrawTexturePro(
                     space0,
-                    (Rectangle){ 0, 0, space0.width, space0.height },  // source (entière image)
-                    (Rectangle){ 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },                  // destination (toute fenêtre)
+                    (Rectangle){ 0, 0, space0.width, space0.height },  // source (full image)
+                    (Rectangle){ 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },                  // destination (all window)
                     (Vector2){ 0, 0 },
                     0.0f,
                     WHITE
@@ -533,6 +587,7 @@ void launch_gui(Graph* g) {
                 );
 
                 DrawText("Mission 4: Work in Progress à ajouter", 300, 100, 30, LIGHTGRAY);
+                if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 break;
             // We can add the next missions here
 
