@@ -9,12 +9,20 @@
 // Enum to represent the condition of a supply route
 typedef enum { FUNCTIONAL, DAMAGED, DESTROYED } Condition;
 
+// For drone delivery priority
+typedef enum {
+    medical = 3,  // Highest priority
+    oxygen  = 2,
+    food    = 1   // Lowest priority
+} Urgency;
+
 // Structure representing an edge (supply route) in the graph
 typedef struct Edge {
     int to;                    // Destination vertex ID
     float distance;            // Distance or travel time in hours
     Condition condition;       // Condition of the route
     bool isInMST;              // Boolean defining connectivity
+    Urgency urgency;           // Urgency priority for drone deliveries
     int capacity;              // Maximum capacity (robots/drones per hour)
     struct Edge* next;         // Pointer to the next edge (linked list structure)
 } Edge;
