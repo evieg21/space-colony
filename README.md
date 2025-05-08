@@ -21,22 +21,22 @@ In charge : **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
 2. Identify all stations reachable from the main dome (account for damaged routes). 
 3. List unreachable stations post-solar storm. 
 
--> Status : ![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
+-> Status : ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
 -> Notes : create a system to genrate a graph with random value in order to apply the mission 1 on it
 
 #### Mission 2: Supply Zone Identification
 In charge : **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
 1. Find groups of stations where supplies can be rerouted internally (no need to pass by a station belonging to a different group).
 
--> Status : ![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
--> Notes : ...
+-> Status :![DELAYED](https://img.shields.io/badge/DELAYED-%E2%9A%A0%EF%B8%8F-ff7a7a?labelColor=fc5151&style=for-the-badge) 
+-> Notes : Difficult to understand clearly the tasks.
 
 #### Mission 3: Optimal Supply Paths 
 In charge : **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 1. Compute shortest paths from the main dome to all stations. 
 2. If a route fails, suggest alternate paths in real time.
 
--> Status : ![DELAYED](https://img.shields.io/badge/DELAYED-%E2%9A%A0%EF%B8%8F-ff7a7a?labelColor=fc5151&style=for-the-badge) 
+-> Status : ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge) 
 -> Notes : Choose djikstra algorithm (in order to find the shortest path according to a precise vertex).
 TO CORRECT : Optimisation problems for the path to be efficient according to the condition.
 
@@ -44,7 +44,7 @@ TO CORRECT : Optimisation problems for the path to be efficient according to the
 In charge : **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 1. Identify routes to shield from radiation to ensure full connectivity at minimal cost. 
 
--> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
+-> Status : ![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
 -> Notes : ...
 
 #### Mission 5: Robot Fleet Allocation 
