@@ -60,8 +60,8 @@ In charge : **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
 1. Schedule drone inspections to avoid conflicts (no two drones at the same station 
 simultaneously).
 
--> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
--> Notes : ...
+-> Status : ![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
+-> Notes : Difficulties to understand the context meaning of "schedule". is it according to time in which level days or hour or else??
 
 #### Bonus 1: Drone Tour Optimization 
 In charge : 
