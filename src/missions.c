@@ -11,8 +11,6 @@
 // Maximum number of drones (corresponding to the number of stations)
 #define MAX_DRONES 50
 
-// Constant for non-depot vertices 
-#define NO_URGENCY -1
 
 // Drones used for the inspection of each station
 int drone_schedule[MAX_VERTICES];
@@ -49,6 +47,7 @@ void generate_test_graph(Graph* g, int vertex_count) {
     } else {
         snprintf(name, sizeof(name), "Depot_%d", depot_count++);
         urgency = NO_URGENCY;
+        urgency = NO_URGENCY; 
     }
 
     add_vertex(g, name, urgency);
@@ -261,6 +260,8 @@ void print_path(int prev[], int target) {
 }
 
 // Mission 4 : Identify routes to shield (ensure connectivity)
+
+//Minimum spanning tree algorithm
 void mst_prim(const Graph* g) {
     int parent[MAX_VERTICES];   // Stores MST tree
     float key[MAX_VERTICES];    // Cost to include vertex in MST
@@ -330,6 +331,74 @@ void mst_prim(const Graph* g) {
     }
     printf("Total shielding cost: %.2f\n", total);
 }
+
+// Misssion 5: Robot deliveries and allocation
+
+
+// Comparison function for sorting allocations
+int urgency_compare(const void* a, const void* b) {
+
+    Allocation* allocA = (Allocation*)a;
+    Allocation* allocB = (Allocation*)b;
+
+    // Stations have higher priority than Domes
+    if (allocA->isStation != allocB->isStation)
+        return allocB->isStation - allocA->isStation;
+
+    // Sort by urgency (medical < oxygen < food)
+    if (allocA->urgency != allocB->urgency)
+        return allocA->urgency - allocB->urgency;
+
+    // If same type and urgency, prefer more robots
+    return allocB->totalRobots - allocA->totalRobots;
+}
+
+// Check if a vertex is a depot
+bool is_depot(const char* name) {
+    return strstr(name, "Depot") != NULL;
+}
+
+// Check if a vertex is a delivery target (station or dome)
+bool is_target(const char* name) {
+    return strstr(name, "Station") || strstr(name, "Dome");
+}
+
+// Check if a vertex is a station
+bool is_station(const char* name) {
+    return strstr(name, "Station") != NULL;
+}
+
+// Core allocation function
+
+int allocate_robots(Graph* g, Allocation* output) {
+    int alloc_count = 0;
+
+    for (int i = 0; i < g->size; ++i) {
+        if (!is_depot(g->vertices[i].name)) continue;
+
+        Edge* e = g->vertices[i].edges;
+        while (e != NULL) {
+            Vertex* target = &g->vertices[e->to];
+
+            if (e->condition == FUNCTIONAL && is_target(target->name) && target->urgency != NO_URGENCY) {
+                Allocation* alloc = &output[alloc_count++];
+                strcpy(alloc->targetName, target->name);
+                alloc->urgency = target->urgency;
+                alloc->totalRobots = e->capacity;
+                alloc->isStation = is_station(target->name);
+            }
+
+            e = e->next;
+        }
+    }
+
+    qsort(output, alloc_count, sizeof(Allocation), urgency_compare);
+    return alloc_count;
+}
+
+
+
+
 
 
 

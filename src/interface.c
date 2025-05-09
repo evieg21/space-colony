@@ -19,7 +19,7 @@ typedef enum {
     MISSION2_SCREEN,
     MISSION3_SCREEN,
     MISSION4_SCREEN,
-    //MISSION5_SCREEN,
+    MISSION5_SCREEN,
     MISSION6_SCREEN,
     //BONUS1_SCREEN,
 } ScreenState;
@@ -75,6 +75,13 @@ int domesCount = 0;
 int stationsCount = 0;
 int depotsCount = 0;
 
+// variables for mission 5
+
+// Declare the allocations array and count locally
+Allocation allocations[MAX_ALLOCATIONS];
+char selectedTarget[50] = "";
+
+
 Vector2 node_positions[MAX_VERTICES];  // Position partially computed for each vertex
 
 void compute_node_positions(const Graph* g) {
@@ -121,7 +128,7 @@ void initialize_zone_colors(Color zone_colors[], int max_colors) {
         (Color){135, 206, 235, 255},// SKYBLUE
         (Color){238, 130, 238, 255},// VIOLET
         (Color){139, 69, 19, 255},  // DARKBROWN
-        (Color){0, 255, 127, 255},  // LIME
+        (Color){0, 255, 127, 255},  // LIME  
         (Color){255, 105, 180, 255},// PINK
         (Color){255, 215, 0, 255},  // GOLD
         (Color){245, 245, 220, 255},// BEIGE
@@ -382,6 +389,82 @@ void DrawGraphWithMST(Graph* graph, Vector2 positions[]) {
     }
 }
 
+
+// Mission 5: Robot alloc 
+
+void draw_target_allocation_info(const char* selectedTarget, Allocation* allocations, int alloc_count) {
+    for (int i = 0; i < alloc_count; ++i) {
+        if (strcmp(allocations[i].targetName, selectedTarget) == 0) {
+
+            DrawText(TextFormat("Robots allocated to: %s", selectedTarget), SCREEN_WIDTH - 300, 20, 16, LIME);
+            DrawText(TextFormat("Urgency: %s", 
+                allocations[i].urgency == medical ? "Medical" :
+                allocations[i].urgency == oxygen ? "Oxygen" : "Food"), 
+                SCREEN_WIDTH - 300, 40, 16, LIME);
+            DrawText(TextFormat("Total robots: %d", allocations[i].totalRobots),
+                     SCREEN_WIDTH - 300, 60, 16, LIME);
+        }
+    }
+}
+
+// Global variables
+static bool showMessage = false;
+
+void show_alloc(const Graph* g, Allocation* allocations, int alloc_count) {
+    if (!IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) return;
+
+    Vector2 mouse = GetMousePosition();
+
+    for (int i = 0; i < g->size; ++i) {
+        Texture2D icon;
+        if (strstr(g->vertices[i].name, "Dome"))
+            icon = domeTex;
+        else if (strstr(g->vertices[i].name, "Depot"))
+            icon = depotTex;
+        else
+            icon = stationTex;
+
+        Rectangle bounds = {
+            node_positions[i].x - icon.width / 2,
+            node_positions[i].y - icon.height / 2,
+            (float)icon.width,
+            (float)icon.height
+        };
+
+        if (CheckCollisionPointRec(mouse, bounds)) {
+            if (strstr(g->vertices[i].name, "Dome") || strstr(g->vertices[i].name, "Station")) {
+                strcpy(selectedTarget, g->vertices[i].name);
+
+                showMessage = true; // default to show message
+                for (int j = 0; j < alloc_count; ++j) {
+                    if (strcmp(allocations[j].targetName, selectedTarget) == 0) {
+                        if (allocations[j].urgency != NO_URGENCY) {
+                            showMessage = false;
+                        }
+                        break;
+                    }
+                }
+
+                break;
+            }
+        }
+    }
+}
+
+void draw_alloc_info(Allocation* allocations, int alloc_count) {
+    if (strlen(selectedTarget) == 0) return;  // Nothing selected
+
+    if (showMessage) {
+        DrawText(TextFormat("No robots allocated for: %s", selectedTarget),
+                 SCREEN_WIDTH - 300, 20, 16, RED);
+    } else {
+        draw_target_allocation_info(selectedTarget, allocations, alloc_count);
+    }
+}
+
+
+
+
 // Function to launch the graphical user interface
 void launch_gui(Graph* g) {
 
@@ -456,6 +539,13 @@ void launch_gui(Graph* g) {
                 DrawText("Mission 4: Shielding", 370, 390, 20, WHITE);      
 
                 //mission 5 button menu here
+                if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 440, 300, 40 })) {
+                    DrawRectangle(350, 440, 300, 40, LIGHTGRAY);
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION5_SCREEN;
+                } else {
+                    DrawRectangle(350, 440, 300, 40, DARKBLUE);
+                }
+                DrawText("Mission 5: Robot Allocation", 370, 450, 20, WHITE);  
 
                 if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 500, 300, 40 })) {
                     DrawRectangle(350, 500, 300, 40, LIGHTGRAY);
@@ -673,7 +763,23 @@ void launch_gui(Graph* g) {
 
                 break;
 
-            // We can add the next missions here
+
+            case MISSION5_SCREEN:
+    
+            int alloc_count = allocate_robots(g, allocations);
+
+            draw_graph(g);  // Draw everything
+            show_alloc(g, allocations, alloc_count);  // Handle dome/station click and show allocation inf
+            draw_target_allocation_info(selectedTarget, allocations, alloc_count);  // Show info
+            draw_alloc_info(allocations, alloc_count);  
+
+            DrawText("Click on a Station or Dome to see allocation", 20, 20, 16, WHITE);
+            DrawText("Press [ESC] to return", 20, 50, 20, GRAY);
+
+            if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
+            break;
+
+
             case MISSION6_SCREEN:
                 // Background
                 DrawTexturePro(

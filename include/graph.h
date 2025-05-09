@@ -11,6 +11,7 @@ typedef enum { FUNCTIONAL, DAMAGED, DESTROYED } Condition;
 
 // For drone delivery priority
 typedef enum {
+    NO_URGENCY = -1, //No urgency assigned 
     medical = 0,  // Highest priority
     oxygen  = 1,
     food    = 2   // Lowest priority

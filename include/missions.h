@@ -7,6 +7,9 @@
 // Maximum number of drones (equal to the number of stations)
 #define MAX_DRONES 50
 
+// Maximum number of allocations that can be tracked
+#define MAX_ALLOCATIONS 200
+
 // Array to store the drone schedule for each station
 extern int drone_schedule[MAX_VERTICES];
 
@@ -35,6 +38,21 @@ void print_path(int prev[], int target);
 void mst_prim(const Graph* g);
 
 //Mission 5:
+
+typedef struct {
+    char targetName[50];     // Name of the dome or station (e.g., "Dome_2")
+    Urgency urgency;         // Their urgency (medical, oxygen, food)
+    bool isStation;          // Whether it’s a station (true) or a dome (false)
+    int totalRobots;         // Total robots allocated to this vertex
+} Allocation;
+
+int urgency_compare(const void* a, const void* b);
+bool is_depot(const char* name);
+bool is_target(const char* name);
+bool is_station(const char* name);
+int allocate_robots(Graph* g, Allocation* output);
+
+
 
 //Mission 6:
 void schedule_drone_inspections(const Graph* g);
