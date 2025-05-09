@@ -642,6 +642,7 @@ void launch_gui(Graph* g) {
 
                 DrawRectangle(20,20, 20, 20, PURPLE);
                 DrawText("Routes to shield", 50 , 20, 16, WHITE);
+                //DrawText(TextFormat("End: %s", g->vertices[selectedEnd].name), 265, 88, 16, WHITE); add something to show the cost later
                 DrawText("Press [ESC] to return", 20, 50, 20, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 compute_node_positions(g);

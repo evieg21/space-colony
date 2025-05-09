@@ -22,7 +22,6 @@ typedef struct Edge {
     float distance;            // Distance or travel time in hours
     Condition condition;       // Condition of the route
     bool isInMST;              // Boolean defining connectivity
-    Urgency urgency;           // Urgency priority for drone deliveries
     int capacity;              // Maximum capacity (robots/drones per hour)
     struct Edge* next;         // Pointer to the next edge (linked list structure)
 } Edge;
@@ -31,6 +30,7 @@ typedef struct Edge {
 typedef struct Vertex {
     int id;                    // Unique identifier for the vertex
     char name[50];             // Name of the station or dome
+    Urgency urgency;           // Urgency priority for drone deliveries             
     Edge* edges;               // Linked list of outgoing edges (supply routes)
 } Vertex;
 
@@ -46,7 +46,7 @@ typedef struct Graph {
 void init_graph(Graph* g);
 
 // Add a vertex with a given name to the graph
-void add_vertex(Graph* g, const char* name);
+void add_vertex(Graph* g, const char* name, Urgency urgency);
 
 // Add an edge (supply route) between two vertices
 void add_edge(Graph* g, int from, int to, float dist, Condition cond, int capacity);

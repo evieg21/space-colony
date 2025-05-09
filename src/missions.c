@@ -11,8 +11,12 @@
 // Maximum number of drones (corresponding to the number of stations)
 #define MAX_DRONES 50
 
+// Constant for non-depot vertices 
+#define NO_URGENCY -1
+
 // Drones used for the inspection of each station
 int drone_schedule[MAX_VERTICES];
+
 
 //Function to generate a test graph
 const char* random_name_prefix[] = {"Dome", "Station", "Depot"};
@@ -21,9 +25,9 @@ void generate_test_graph(Graph* g, int vertex_count) {
     srand(time(NULL));
 
     // Create the main vertices
-    add_vertex(g, "Dome_0");
-    add_vertex(g, "Station_0");
-    add_vertex(g, "Depot_0");
+    add_vertex(g, "Dome_0", NO_URGENCY);
+    add_vertex(g, "Station_0", NO_URGENCY);
+    add_vertex(g, "Depot_0",  NO_URGENCY);
     
     // counter 
     int dome_count = 1;
@@ -31,20 +35,24 @@ void generate_test_graph(Graph* g, int vertex_count) {
     int depot_count = 1;
 
     // Add of other vertices randomly named
-    for (int i = 3; i < vertex_count; ++i) {
-        int type = rand() % 3;
-        char name[50];
+   for (int i = 3; i < vertex_count; ++i) {
+    int type = rand() % 3;
+    char name[50];
+    Urgency urgency;
 
-        if (type == 0) {
-            snprintf(name, sizeof(name), "Dome_%d", dome_count++);
-        } else if (type == 1) {
-            snprintf(name, sizeof(name), "Station_%d", station_count++);
-        } else {
-            snprintf(name, sizeof(name), "Depot_%d", depot_count++);
-        }
-
-        add_vertex(g, name);
+    if (type == 0) {
+        snprintf(name, sizeof(name), "Dome_%d", dome_count++);
+        urgency = NO_URGENCY;
+    } else if (type == 1) {
+        snprintf(name, sizeof(name), "Station_%d", station_count++);
+        urgency = NO_URGENCY;
+    } else {
+        snprintf(name, sizeof(name), "Depot_%d", depot_count++);
+        urgency = rand() % 3; // MEDICAL = 0, OXYGEN = 1, FOOD = 2
     }
+
+    add_vertex(g, name, urgency);
+}
 
     // Add of edges
     for (int i = 0; i < vertex_count; ++i) {

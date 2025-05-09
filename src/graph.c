@@ -11,15 +11,23 @@ void init_graph(Graph* g) {
 }
 
 // Function to add a new vertex to the graph
-void add_vertex(Graph* g, const char* name) {
+void add_vertex(Graph* g, const char* name, Urgency urgency) {
+
     // Avoid adding more vertices if the maximum defined is reached
     if (g->size >= MAX_VERTICES) return;
+
     // Set the ID of the new vertex according to the size
     g->vertices[g->size].id = g->size;
+
     // Copy the name of the vertex with max of 50 characters
     strncpy(g->vertices[g->size].name, name, 50);
+
     // Initialize to NULL the edge list for this vertexx
     g->vertices[g->size].edges = NULL;
+
+     // Set urgency
+    g->vertices[g->size].urgency = urgency; 
+
     // Increment the graph size
     g->size++;
 }

@@ -34,6 +34,8 @@ void print_path(int prev[], int target);
 //Mission 4:
 void mst_prim(const Graph* g);
 
+//Mission 5:
+
 //Mission 6:
 void schedule_drone_inspections(const Graph* g);
 
