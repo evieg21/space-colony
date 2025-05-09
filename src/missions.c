@@ -48,7 +48,7 @@ void generate_test_graph(Graph* g, int vertex_count) {
         urgency = rand() % 3; // MEDICAL = 0, OXYGEN = 1, FOOD = 2
     } else {
         snprintf(name, sizeof(name), "Depot_%d", depot_count++);
-        urgency = NO_URGENCY 
+        urgency = NO_URGENCY;
     }
 
     add_vertex(g, name, urgency);
