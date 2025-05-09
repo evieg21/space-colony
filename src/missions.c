@@ -360,10 +360,4 @@ void schedule_drone_inspections(const Graph* g) {
             }
         }
     }
-
-    // Display the results
-    printf("\n=== Drone Inspection Schedule ===\n");
-    for (int i = 0; i < g->size; ++i) {
-        printf("%s: Drone %d\n", g->vertices[i].name, drone_schedule[i] + 1);
-    }
 }

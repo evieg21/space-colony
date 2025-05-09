@@ -67,6 +67,13 @@ int selectedEnd = 1;
 bool showStartList = false;
 bool showEndList = false;
 
+//variables mission 6:
+char domesList[MAX_VERTICES][100];
+char stationsList[MAX_VERTICES][100];
+char depotsList[MAX_VERTICES][100];
+int domesCount = 0;
+int stationsCount = 0;
+int depotsCount = 0;
 
 Vector2 node_positions[MAX_VERTICES];  // Position partially computed for each vertex
 
@@ -320,7 +327,6 @@ void draw_shortest_path(Graph* g, int target, const int prev[]) {
 }
 
 // Mission 4:
-
 void DrawGraphWithMST(Graph* graph, Vector2 positions[]) {
     // Draw the edges (including MST highlight)
     for (int i = 0; i < graph->size; ++i) {
@@ -663,12 +669,35 @@ void launch_gui(Graph* g) {
                     WHITE
                 );
             
-                DrawText("Mission 6: Drone Inspection Scheduling", 350, 50, 24, PINK);
+                DrawText("Mission 6: Drone Inspection Schedule", 300, 30, 24, PINK);
                 schedule_drone_inspections(g);
-            
-                // Display the results
+
+                // Sort the stations by type
+                domesCount = stationsCount = depotsCount = 0;
                 for (int i = 0; i < g->size; ++i) {
-                    DrawText(TextFormat("%s: Drone %d", g->vertices[i].name, drone_schedule[i] + 1), 100, 100 + i * 20, 16, WHITE);
+                    if (strstr(g->vertices[i].name, "Dome")) {
+                        snprintf(domesList[domesCount++], 100, "%.40s: Drone %d", g->vertices[i].name, drone_schedule[i] + 1);
+                    } else if (strstr(g->vertices[i].name, "Station")) {
+                        snprintf(stationsList[stationsCount++], 100, "%.40s: Drone %d", g->vertices[i].name, drone_schedule[i] + 1);
+                    } else if (strstr(g->vertices[i].name, "Depot")) {
+                        snprintf(depotsList[depotsCount++], 100, "%.40s: Drone %d", g->vertices[i].name, drone_schedule[i] + 1);
+                    }
+                }
+            
+                // Display the sorted results
+                DrawText("Domes:", 100, 100, 20, GREEN);
+                for (int i = 0; i < domesCount; ++i) {
+                    DrawText(domesList[i], 100, 130 + i * 20, 18, WHITE);
+                }
+
+                DrawText("Stations:", 400, 100, 20, PURPLE);
+                for (int i = 0; i < stationsCount; ++i) {
+                    DrawText(stationsList[i], 400, 130 + i * 20, 18, WHITE);
+                }
+
+                DrawText("Depots:", 700, 100, 20, ORANGE);
+                for (int i = 0; i < depotsCount; ++i) {
+                    DrawText(depotsList[i], 700, 130 + i * 20, 18, WHITE);
                 }
             
                 DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
