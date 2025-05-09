@@ -42,13 +42,13 @@ void generate_test_graph(Graph* g, int vertex_count) {
 
     if (type == 0) {
         snprintf(name, sizeof(name), "Dome_%d", dome_count++);
-        urgency = NO_URGENCY;
+        urgency = rand() % 3; // MEDICAL = 0, OXYGEN = 1, FOOD = 2
     } else if (type == 1) {
         snprintf(name, sizeof(name), "Station_%d", station_count++);
-        urgency = NO_URGENCY;
+        urgency = rand() % 3; // MEDICAL = 0, OXYGEN = 1, FOOD = 2
     } else {
         snprintf(name, sizeof(name), "Depot_%d", depot_count++);
-        urgency = rand() % 3; // MEDICAL = 0, OXYGEN = 1, FOOD = 2
+        urgency = NO_URGENCY 
     }
 
     add_vertex(g, name, urgency);

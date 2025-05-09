@@ -11,9 +11,9 @@ typedef enum { FUNCTIONAL, DAMAGED, DESTROYED } Condition;
 
 // For drone delivery priority
 typedef enum {
-    medical = 3,  // Highest priority
-    oxygen  = 2,
-    food    = 1   // Lowest priority
+    medical = 0,  // Highest priority
+    oxygen  = 1,
+    food    = 2   // Lowest priority
 } Urgency;
 
 // Structure representing an edge (supply route) in the graph
