@@ -57,7 +57,7 @@ const int LIST_MAX_HEIGHT = 300; // Maximal height of the lists
 int selectedZone = -1;  // No zone selected by default
 int zoneCount = 0;      // Total number of zones detected
 int zone_ids[MAX_VERTICES];  // Zone IDs for each vertex
-Color zone_colors[20];  // Maximum 20 colors
+Color zone_colors[50];  // Maximum 20 colors
 int color_count = sizeof(zone_colors) / sizeof(Color);
 
 
@@ -78,17 +78,33 @@ int depotsCount = 0;
 Vector2 node_positions[MAX_VERTICES];  // Position partially computed for each vertex
 
 void compute_node_positions(const Graph* g) {
-    int radius = 300;
+    int radius_outer = 300;   // Radius of the outer circle
+    int radius_inner = 200;   // Radius of the inner circle
     int centerX = SCREEN_WIDTH / 2;
     int centerY = SCREEN_HEIGHT / 2;
-    for (int i = 0; i < g->size; ++i) {
-        float angle = (2 * PI * i) / g->size;
+
+    int outer_count = (g->size > 30) ? 30 : g->size;   // Maximum of 30 vertices in the outer circle
+    int inner_count = g->size - outer_count;           // the reminder in the inner circle
+
+    // Position of the vertices on the outer circle
+    for (int i = 0; i < outer_count; ++i) {
+        float angle = (2 * PI * i) / outer_count;
         node_positions[i] = (Vector2){
-            centerX + radius * cosf(angle),
-            centerY + radius * sinf(angle)
+            centerX + radius_outer * cosf(angle),
+            centerY + radius_outer * sinf(angle)
+        };
+    }
+
+    //  Position of the vertices on the inner circle
+    for (int i = 0; i < inner_count; ++i) {
+        float angle = (2 * PI * i) / inner_count;
+        node_positions[i + outer_count] = (Vector2){
+            centerX + radius_inner * cosf(angle),
+            centerY + radius_inner * sinf(angle)
         };
     }
 }
+
 
 // Function to obtain the colors of the supply zones
 void initialize_zone_colors(Color zone_colors[], int max_colors) {
@@ -373,7 +389,7 @@ void launch_gui(Graph* g) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Space Colony Network");
     SetExitKey(0);
     
-    initialize_zone_colors(zone_colors, 20);
+    initialize_zone_colors(zone_colors, 50);
 
     space0 = LoadTexture("assets/FondSpaceDet1.png");
     space1 = LoadTexture("assets/cyberpunkCity.png");
@@ -406,7 +422,7 @@ void launch_gui(Graph* g) {
                 );
                 
 
-                DrawText("Select a Mission :", 350, 100, 24, PINK);
+                DrawText("Select a Mission :", 300, 100, 35, PINK);
 
                 if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 200, 300, 40 })) {
                     DrawRectangle(350, 200, 300, 40, LIGHTGRAY);
