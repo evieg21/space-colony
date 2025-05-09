@@ -37,7 +37,7 @@ In charge : **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 2. If a route fails, suggest alternate paths in real time.
 
 -> Status : ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge) 
--> Notes : Choose djikstra algorithm (in order to find the shortest path according to a precise vertex).
+-> Notes : Choose djikstra algorithm (in order to find the shortest path according to a precise vertex). Also because distances can't be negative and djikstra doesn't allow negative values.
 TO CORRECT : Optimisation problems for the path to be efficient according to the condition.
 
 #### Mission 4: Critical Route Shielding 
