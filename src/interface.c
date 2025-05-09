@@ -466,7 +466,7 @@ void launch_gui(Graph* g) {
                 // Draw the legend
                 draw_selected_route_info(g);
                 draw_legend();
-                DrawText("Click on a route for details", 20, 40, 20, WHITE);
+                DrawText("-> Click on a route for details", 20, 40, 20, YELLOW);
 
                 // Calculate reachable and unreachable stations from the main dome (Dome_0)
                 bool visited[MAX_VERTICES];
@@ -647,7 +647,7 @@ void launch_gui(Graph* g) {
             case MISSION4_SCREEN:
 
                 DrawRectangle(20,20, 20, 20, PURPLE);
-                DrawText("Routes to shield", 50 , 20, 16, WHITE);
+                DrawText("Routes to shield", 50, 20, 20, WHITE);
                 //DrawText(TextFormat("End: %s", g->vertices[selectedEnd].name), 265, 88, 16, WHITE); add something to show the cost later
                 DrawText("Press [ESC] to return", 20, 50, 20, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
