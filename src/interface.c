@@ -5,6 +5,7 @@
 #include "missions.h"
 #include <math.h>
 #include <string.h>
+#include <time.h>
 
 bool is_point_near_line(Vector2 p, Vector2 a, Vector2 b, float threshold);
 
@@ -30,6 +31,9 @@ Texture2D space1;
 Texture2D domeTex;
 Texture2D stationTex;
 Texture2D depotTex;
+
+bool dragging = false;          // Indicate if a vertex is in the process of moving
+int draggedVertex = -1;         // Vertex ID in the process of moving
 
 //variables mission 1:
 bool routeSelected = false;
@@ -84,33 +88,25 @@ char selectedTarget[50] = "";
 
 Vector2 node_positions[MAX_VERTICES];  // Position partially computed for each vertex
 
+// Variable to know if the positions have been initialised
+bool positions_initialized = false;
+
 void compute_node_positions(const Graph* g) {
-    int radius_outer = 300;   // Radius of the outer circle
-    int radius_inner = 200;   // Radius of the inner circle
-    int centerX = SCREEN_WIDTH / 2;
-    int centerY = SCREEN_HEIGHT / 2;
+    if (!positions_initialized) {
+        srand(time(NULL));  // Initialise the random seed
 
-    int outer_count = (g->size > 30) ? 30 : g->size;   // Maximum of 30 vertices in the outer circle
-    int inner_count = g->size - outer_count;           // the reminder in the inner circle
+        for (int i = 0; i < g->size; ++i) {
+            // Random position in the limits of the screen 
+            node_positions[i] = (Vector2){
+                rand() % (SCREEN_WIDTH - 100) + 50,
+                rand() % (SCREEN_HEIGHT - 100) + 50
+            };
+        }
 
-    // Position of the vertices on the outer circle
-    for (int i = 0; i < outer_count; ++i) {
-        float angle = (2 * PI * i) / outer_count;
-        node_positions[i] = (Vector2){
-            centerX + radius_outer * cosf(angle),
-            centerY + radius_outer * sinf(angle)
-        };
-    }
-
-    //  Position of the vertices on the inner circle
-    for (int i = 0; i < inner_count; ++i) {
-        float angle = (2 * PI * i) / inner_count;
-        node_positions[i + outer_count] = (Vector2){
-            centerX + radius_inner * cosf(angle),
-            centerY + radius_inner * sinf(angle)
-        };
+        positions_initialized = true; // Mark as initialised
     }
 }
+
 
 
 // Function to obtain the colors of the supply zones
@@ -189,6 +185,37 @@ void draw_graph(const Graph* g) {
         // Center the image on the point
         DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 15, WHITE);
         DrawTexture(icon, node_positions[i].x - icon.width / 2, node_positions[i].y - icon.height / 2, WHITE);
+
+        // Click detection to move the vertices
+        Rectangle vertexRect = {
+            node_positions[i].x - icon.width / 2,
+            node_positions[i].y - icon.height / 2,
+            icon.width,
+            icon.height
+        };
+
+        
+        if (CheckCollisionPointRec(GetMousePosition(), vertexRect)) {
+            DrawCircleV(node_positions[i], NODE_RADIUS + 2, Fade(YELLOW, 0.3f));
+            
+            // Commencer le déplacement
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !dragging) {
+                dragging = true;
+                draggedVertex = i;
+            }
+        }
+
+        // Déplacement du sommet avec la souris
+        if (dragging && draggedVertex == i) {
+            Vector2 mouse = GetMousePosition();
+            node_positions[i] = mouse;
+
+            // Fin du déplacement
+            if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
+                dragging = false;
+                draggedVertex = -1;
+            }
+        }
     }
 }
 
@@ -504,9 +531,25 @@ void launch_gui(Graph* g) {
                     WHITE
                 );
                 
+                // Option to reset the positions
+                float buttonWidth = 220;
+                float buttonHeight = 40;
+                float buttonX = SCREEN_WIDTH - buttonWidth - 20;
+                float buttonY = SCREEN_HEIGHT - buttonHeight - 20;
+
+                if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ buttonX, buttonY, buttonWidth, buttonHeight })) {
+                    DrawRectangleRounded((Rectangle){ buttonX, buttonY, buttonWidth, buttonHeight }, 0.3, 10, LIGHTGRAY);
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                        positions_initialized = false;  // Réinitialiser les positions
+                    }
+                } else {
+                    DrawRectangleRounded((Rectangle){ buttonX, buttonY, buttonWidth, buttonHeight }, 0.3, 10, PURPLE);
+                }
+                DrawText("Reset Graph Vertices", buttonX + 10, buttonY + 10, 18, WHITE);
 
                 DrawText("Select a Mission :", 300, 100, 35, PINK);
 
+                // Set the missions buttons
                 if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 200, 300, 40 })) {
                     DrawRectangle(350, 200, 300, 40, LIGHTGRAY);
                     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION1_SCREEN;
