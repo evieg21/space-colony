@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <limits.h>
 #include <time.h>
 #include "graph.h"
 #include "missions.h"
@@ -336,74 +337,104 @@ void mst_prim(const Graph* g) {
     printf("Total shielding cost: %.2f\n", total);
 }
 
-// Misssion 5: Robot deliveries and allocation
+// Mission 5: Robot deliveries and allocation
 
 
-// Comparison function for sorting allocations
-int urgency_compare(const void* a, const void* b) {
-
-    Allocation* allocA = (Allocation*)a;
-    Allocation* allocB = (Allocation*)b;
-
-    // Stations have higher priority than Domes
-    if (allocA->isStation != allocB->isStation)
-        return allocB->isStation - allocA->isStation;
-
-    // Sort by urgency (medical < oxygen < food)
-    if (allocA->urgency != allocB->urgency)
-        return allocA->urgency - allocB->urgency;
-
-    // If same type and urgency, prefer more robots
-    return allocB->totalRobots - allocA->totalRobots;
+void init_flow_graph(FlowGraph* g, int size) {
+    g->size = size;
+    for (int i = 0; i < size; ++i) {
+        g->edge_count[i] = 0;
+    }
 }
 
-// Check if a vertex is a depot
-bool is_depot(const char* name) {
-    return strstr(name, "Depot") != NULL;
-}
+void add_flow_edge(FlowGraph* g, int from, int to, int capacity) {
+    FlowEdge* fwd = malloc(sizeof(FlowEdge));
+    FlowEdge* rev = malloc(sizeof(FlowEdge));
 
-// Check if a vertex is a delivery target (station or dome)
-bool is_target(const char* name) {
-    return strstr(name, "Station") || strstr(name, "Dome");
-}
-
-// Check if a vertex is a station
-bool is_station(const char* name) {
-    return strstr(name, "Station") != NULL;
-}
-
-// Core allocation function
-
-int allocate_robots(Graph* g, Allocation* output) {
-    int alloc_count = 0;
-
-    for (int i = 0; i < g->size; ++i) {
-        if (!is_depot(g->vertices[i].name)) continue;
-
-        Edge* e = g->vertices[i].edges;
-        while (e != NULL) {
-            Vertex* target = &g->vertices[e->to];
-
-            if (e->condition == FUNCTIONAL && is_target(target->name) && target->urgency != NO_URGENCY) {
-                Allocation* alloc = &output[alloc_count++];
-                strcpy(alloc->targetName, target->name);
-                alloc->urgency = target->urgency;
-                alloc->totalRobots = e->capacity;
-                alloc->isStation = is_station(target->name);
-            }
-
-            e = e->next;
-        }
+    if (!fwd || !rev) {
+        fprintf(stderr, "Memory allocation failed for FlowEdge\n");
+        exit(EXIT_FAILURE);
     }
 
-    qsort(output, alloc_count, sizeof(Allocation), urgency_compare);
-    return alloc_count;
+    *fwd = (FlowEdge){.to = to, .rev = g->edge_count[to], .capacity = capacity, .flow = 0};
+    *rev = (FlowEdge){.to = from, .rev = g->edge_count[from], .capacity = 0, .flow = 0};
+
+    g->adj[from][g->edge_count[from]++] = fwd;
+    g->adj[to][g->edge_count[to]++] = rev;
 }
 
+bool flow_dfs(FlowGraph* g, int u, int t, bool* visited, int* parent, int* edgeIdx) {
+    visited[u] = true;
+    if (u == t) return true;
 
+    for (int i = 0; i < g->edge_count[u]; ++i) {
+        FlowEdge* e = g->adj[u][i];
+        if (!visited[e->to] && e->flow < e->capacity) {
+            parent[e->to] = u;
+            edgeIdx[e->to] = i;
+            if (flow_dfs(g, e->to, t, visited, parent, edgeIdx))
+                return true;
+        }
+    }
+    return false;
+}
 
+int ford_fulkerson(FlowGraph* g, int s, int t) {
+    int maxFlow = 0;
+    bool visited[MAX_FLOW_VERTICES];
+    int parent[MAX_FLOW_VERTICES];
+    int edgeIdx[MAX_FLOW_VERTICES];
 
+    while (true) {
+        memset(visited, 0, sizeof(visited));
+        if (!flow_dfs(g, s, t, visited, parent, edgeIdx))
+            break;
 
+        int pathFlow = INT_MAX;
+
+        for (int v = t; v != s; v = parent[v]) {
+            FlowEdge* e = g->adj[parent[v]][edgeIdx[v]];
+            int residual = e->capacity - e->flow;
+            if (residual < pathFlow)
+                pathFlow = residual;
+        }
+
+        for (int v = t; v != s; v = parent[v]) {
+            FlowEdge* e = g->adj[parent[v]][edgeIdx[v]];
+            FlowEdge* rev = g->adj[e->to][e->rev];
+            e->flow += pathFlow;
+            rev->flow -= pathFlow;
+        }
+
+        maxFlow += pathFlow;
+    }
+
+    return maxFlow;
+}
+
+void parse_flow_to_allocation(FlowGraph* g, Allocation* allocations, int* alloc_count, int source, int sink) {
+    *alloc_count = 0;
+
+    for (int i = 0; i < g->size; ++i) {
+        if (i == source || i == sink) continue;
+
+        int totalFlow = 0;
+        for (int j = 0; j < g->edge_count[i]; ++j) {
+            FlowEdge* e = g->adj[i][j];
+            if (e->to == sink) {
+                totalFlow += e->flow;
+            }
+        }
+
+        if (totalFlow > 0) {
+            strcpy(allocations[*alloc_count].targetName, g->vertices[i].name);
+            allocations[*alloc_count].totalRobots = totalFlow;
+            allocations[*alloc_count].urgency = g->vertices[i].urgency;
+            allocations[*alloc_count].isStation = strstr(g->vertices[i].name, "Station") != NULL;
+            (*alloc_count)++;
+        }
+    }
+}
 
 
 // Mission 6 : Drone Inspection Scheduling (Graph coloring)

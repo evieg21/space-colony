@@ -33,6 +33,7 @@ typedef struct Vertex {
     char name[50];             // Name of the station or dome
     Urgency urgency;           // Urgency priority for drone deliveries             
     Edge* edges;               // Linked list of outgoing edges (supply routes)
+    float x, y;                // Coordinates for GUI positioning
 } Vertex;
 
 // Structure representing the full graph

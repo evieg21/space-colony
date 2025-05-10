@@ -13,6 +13,10 @@
 // Array to store the drone schedule for each station
 extern int drone_schedule[MAX_VERTICES];
 
+#define MAX_FLOW_VERTICES 200  // Upper limit of flow network vertices
+
+#define MAX_EDGES 40 //For each vertices in mission 5
+
 //Function to generate a test graph
 void generate_test_graph(Graph* g, int vertex_count);
 
@@ -39,20 +43,39 @@ void mst_prim(const Graph* g);
 
 //Mission 5:
 
+typedef struct FlowEdge {
+    int to, rev;
+    int capacity, flow;
+} FlowEdge;
+
+
 typedef struct {
-    char targetName[50];     // Name of the dome or station (e.g., "Dome_2")
-    Urgency urgency;         // Their urgency (medical, oxygen, food)
-    bool isStation;          // Whether it’s a station (true) or a dome (false)
-    int totalRobots;         // Total robots allocated to this vertex
+    int urgency;
+    char name[50];
+    float x, y;  
+} FlowVertexInfo;
+
+typedef struct FlowGraph {
+    int size;
+    int edge_count[MAX_VERTICES];
+    FlowEdge* adj[MAX_VERTICES][MAX_EDGES];  // Adjacency list for each vertex
+    FlowVertexInfo vertices[MAX_VERTICES];   // Per-vertex metadata (urgency, name, etc.)
+} FlowGraph;
+
+
+
+typedef struct Allocation {
+    char targetName[50];
+    int totalRobots;
+    int urgency;
+    bool isStation;
 } Allocation;
 
-int urgency_compare(const void* a, const void* b);
-bool is_depot(const char* name);
-bool is_target(const char* name);
-bool is_station(const char* name);
-int allocate_robots(Graph* g, Allocation* output);
-
-
+void init_flow_graph(FlowGraph* g, int size);
+void add_flow_edge(FlowGraph* g, int from, int to, int capacity);
+bool flow_dfs(FlowGraph* g, int u, int t, bool* visited, int* parent, int* edgeIdx);
+int ford_fulkerson(FlowGraph* g, int s, int t);
+void parse_flow_to_allocation(FlowGraph* g, Allocation* allocations, int* alloc_count, int source, int sink);
 
 //Mission 6:
 void schedule_drone_inspections(const Graph* g);
