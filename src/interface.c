@@ -105,8 +105,6 @@ int depotsCount = 0;
 
 
 
-
-
 Vector2 node_positions[MAX_VERTICES];  // Position partially computed for each vertex
 
 // Variable to know if the positions have been initialised
@@ -234,7 +232,7 @@ void draw_graph(const Graph* g, char* clickedStation, bool showAllocationInfo) {
                 }
             }
 
-            // Click to destroy or repair the route
+            // Right-click to destroy or repair the route
             if (CheckCollisionPointLine(GetMousePosition(), node_positions[i], node_positions[e->to], 5.0f)) {
                 if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
                     if (e->condition == FUNCTIONAL) e->condition = DESTROYED;
@@ -258,7 +256,7 @@ void draw_graph(const Graph* g, char* clickedStation, bool showAllocationInfo) {
         DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 15, WHITE);
         DrawTexture(icon, node_positions[i].x - icon.width / 2, node_positions[i].y - icon.height / 2, WHITE);
 
-        // Click detection for Dome or Depot
+        // Click detection and interaction
         Rectangle vertexRect = {
             node_positions[i].x - icon.width / 2,
             node_positions[i].y - icon.height / 2,
@@ -269,42 +267,37 @@ void draw_graph(const Graph* g, char* clickedStation, bool showAllocationInfo) {
         if (CheckCollisionPointRec(GetMousePosition(), vertexRect)) {
             DrawCircleV(node_positions[i], NODE_RADIUS + 2, Fade(YELLOW, 0.3f));
 
-            // If a Dome or Depot is clicked, store the clicked station name and show allocation info
-            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && (strstr(g->vertices[i].name, "Dome") || strstr(g->vertices[i].name, "Depot"))) {
-                strcpy(clickedStation, g->vertices[i].name);  // Store clicked station name
-
-                // Only show allocation info on appropriate screens
-                if (showAllocationInfo) {
-                    // Handle showing the robot allocation info on the mission screen (e.g., MISSION5_SCREEN)
-                    display_robot_allocation_info(clickedStation);  // Function to display robot allocation info
-                }
-                 if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !dragging) {
+            // Click to begin dragging
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !dragging) {
                 dragging = true;
                 draggedVertex = i;
             }
+
+            // Click to select Dome/Depot for robot allocation info
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && (strstr(g->vertices[i].name, "Dome") || strstr(g->vertices[i].name, "Depot"))) {
+                strcpy(clickedStation, g->vertices[i].name);
+                if (showAllocationInfo) {
+                    display_robot_allocation_info(clickedStation);
+                }
+            }
         }
 
-        // Déplacement du sommet avec la souris
+        // Handle dragging
         if (dragging && draggedVertex == i) {
-            Vector2 mouse = GetMousePosition();
-            node_positions[i] = mouse;
-
-            // Fin du déplacement
+            node_positions[i] = GetMousePosition();
             if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
                 dragging = false;
                 draggedVertex = -1;
             }
         }
-
     }
 
-    // Affichage des drones en mouvement
+    // Draw drones
     for (int i = 0; i < MAX_DRONES; i++) {
         if (drones[i].active) {
             DrawCircleV(drones[i].position, 8, SKYBLUE);
         }
     }
-
 }
 
 void draw_selected_route_info(const Graph* g) {
@@ -538,6 +531,8 @@ void display_robot_allocation_info(const char* clickedStation) {
         DrawText("No robots allocated to this location.", 20, y_offset, 20, GRAY);
     }
 }
+
+
 
 
 // Function to launch the graphical user interface
@@ -931,12 +926,10 @@ void launch_gui(Graph* g) {
 
 
             case MISSION5_SCREEN:
-                // Display graph and pass the flag to show robot allocation info
-                draw_graph(g, clickedStation, true);  // true to show robot allocation info
 
-                // Instructions and display logic for MISSION5_SCREEN
-                DrawText("Click on a Dome or Depot to see allocated robots", 20, 20, 16, WHITE);
-                DrawText("Press [ESC] to return", 20, 50, 20, GRAY);
+
+            // Display graph and pass the flag to show robot allocation info
+            draw_graph(g, clickedStation, true);  // true to show robot allocation info
 
 
             // Dessiner les drones en mouvement
@@ -946,11 +939,17 @@ void launch_gui(Graph* g) {
                 }
             }
 
-                if (IsKeyPressed(KEY_ESCAPE)) {
-                    currentScreen = MENU_SCREEN;
-                }
+            // Instructions and display logic for MISSION5_SCREEN
+            DrawText("Click on a Dome or Depot to see allocated robots", 20, 20, 16, WHITE);
+            DrawText("Press [ESC] to return", 20, 50, 20, GRAY);
 
-                break;
+            // Handle return to menu or other logic
+
+            if (IsKeyPressed(KEY_ESCAPE)) {
+                currentScreen = MENU_SCREEN;
+            }
+           break;
+
 
             case MISSION6_SCREEN:
                 // Background
@@ -1015,3 +1014,4 @@ void launch_gui(Graph* g) {
     // Close the window and free resources when the loop ends
     CloseWindow();
 }
+
