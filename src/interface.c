@@ -77,8 +77,10 @@ bool showEndList = false;
 
 //variables mission 5:
 char clickedStation[50] = "";
+char selectedTarget[50] = "";
 Allocation allocations[MAX_ALLOCATIONS];  // choose a suitable constant like 100
 int alloc_count = 0;
+void display_robot_allocation_info(const char* clickedStation);
 
 
 //variables mission 6:
@@ -146,7 +148,7 @@ void initialize_zone_colors(Color zone_colors[], int max_colors) {
 
 
 // Mission 1: Graph with route selection
-void draw_graph(const Graph* g) {
+void draw_graph(const Graph* g, char* clickedStation, bool showAllocationInfo) {
     compute_node_positions(g);
 
     // Draw the edges (routes)
@@ -193,7 +195,7 @@ void draw_graph(const Graph* g) {
         DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 15, WHITE);
         DrawTexture(icon, node_positions[i].x - icon.width / 2, node_positions[i].y - icon.height / 2, WHITE);
 
-        // Click detection to move the vertices
+        // Click detection for Dome or Depot
         Rectangle vertexRect = {
             node_positions[i].x - icon.width / 2,
             node_positions[i].y - icon.height / 2,
@@ -201,30 +203,23 @@ void draw_graph(const Graph* g) {
             icon.height
         };
 
-        
         if (CheckCollisionPointRec(GetMousePosition(), vertexRect)) {
             DrawCircleV(node_positions[i], NODE_RADIUS + 2, Fade(YELLOW, 0.3f));
-            
-            // Commencer le déplacement
-            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !dragging) {
-                dragging = true;
-                draggedVertex = i;
-            }
-        }
 
-        // Déplacement du sommet avec la souris
-        if (dragging && draggedVertex == i) {
-            Vector2 mouse = GetMousePosition();
-            node_positions[i] = mouse;
+            // If a Dome or Depot is clicked, store the clicked station name and show allocation info
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && (strstr(g->vertices[i].name, "Dome") || strstr(g->vertices[i].name, "Depot"))) {
+                strcpy(clickedStation, g->vertices[i].name);  // Store clicked station name
 
-            // Fin du déplacement
-            if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
-                dragging = false;
-                draggedVertex = -1;
+                // Only show allocation info on appropriate screens
+                if (showAllocationInfo) {
+                    // Handle showing the robot allocation info on the mission screen (e.g., MISSION5_SCREEN)
+                    display_robot_allocation_info(clickedStation);  // Function to display robot allocation info
+                }
             }
         }
     }
 }
+
 
 void draw_selected_route_info(const Graph* g) {
     if (routeSelected && selectedFrom != -1 && selectedTo != -1) {
@@ -426,77 +421,37 @@ void DrawGraphWithMST(Graph* graph, Vector2 positions[]) {
 
 // Mission 5: Robot alloc 
 
-void draw_target_allocation_info(const char* selectedTarget, Allocation* allocations, int alloc_count) {
+// Function to display robot allocation info
+void display_robot_allocation_info(const char* clickedStation) {
+    int y_offset = 100;
+    bool found = false;
+
+    const char* urgencyLabels[] = { "Medical", "Oxygen", "Food" };
+
+    // Loop through the allocations to find any for the clicked station
     for (int i = 0; i < alloc_count; ++i) {
-        if (strcmp(allocations[i].targetName, selectedTarget) == 0) {
+        if (strcmp(allocations[i].targetName, clickedStation) == 0) {
+            found = true;
 
-            DrawText(TextFormat("Robots allocated to: %s", selectedTarget), SCREEN_WIDTH - 300, 20, 16, LIME);
-            DrawText(TextFormat("Urgency: %s", 
-                allocations[i].urgency == medical ? "Medical" :
-                allocations[i].urgency == oxygen ? "Oxygen" : "Food"), 
-                SCREEN_WIDTH - 300, 40, 16, LIME);
-            DrawText(TextFormat("Total robots: %d", allocations[i].totalRobots),
-                     SCREEN_WIDTH - 300, 60, 16, LIME);
+            const char* urgencyText = (allocations[i].urgency >= 0 && allocations[i].urgency < 3)
+                                      ? urgencyLabels[allocations[i].urgency]
+                                      : "Unknown";
+
+            char text[256];
+            snprintf(text, sizeof(text), "Target: %s, Robots: %d, Urgency: %s",
+                     allocations[i].targetName,
+                     allocations[i].totalRobots,
+                     urgencyText);
+
+            DrawText(text, 20, y_offset, 20, WHITE);
+            y_offset += 30;
         }
     }
-}
 
-// Global variables
-static bool showMessage = false;
-
-void show_alloc(const Graph* g, Allocation* allocations, int alloc_count) {
-    if (!IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) return;
-
-    Vector2 mouse = GetMousePosition();
-
-    for (int i = 0; i < g->size; ++i) {
-        Texture2D icon;
-        if (strstr(g->vertices[i].name, "Dome"))
-            icon = domeTex;
-        else if (strstr(g->vertices[i].name, "Depot"))
-            icon = depotTex;
-        else
-            icon = stationTex;
-
-        Rectangle bounds = {
-            node_positions[i].x - icon.width / 2,
-            node_positions[i].y - icon.height / 2,
-            (float)icon.width,
-            (float)icon.height
-        };
-
-        if (CheckCollisionPointRec(mouse, bounds)) {
-            if (strstr(g->vertices[i].name, "Dome") || strstr(g->vertices[i].name, "Station")) {
-                strcpy(selectedTarget, g->vertices[i].name);
-
-                showMessage = true; // default to show message
-                for (int j = 0; j < alloc_count; ++j) {
-                    if (strcmp(allocations[j].targetName, selectedTarget) == 0) {
-                        if (allocations[j].urgency != NO_URGENCY) {
-                            showMessage = false;
-                        }
-                        break;
-                    }
-                }
-
-                break;
-            }
-        }
+    if (!found) {
+        DrawText("No robots allocated to this location.", 20, y_offset, 20, GRAY);
     }
 }
-
-void draw_alloc_info(Allocation* allocations, int alloc_count) {
-    if (strlen(selectedTarget) == 0) return;  // Nothing selected
-
-    if (showMessage) {
-        DrawText(TextFormat("No robots allocated for: %s", selectedTarget),
-                 SCREEN_WIDTH - 300, 20, 16, RED);
-    } else {
-        draw_target_allocation_info(selectedTarget, allocations, alloc_count);
-    }
-}
-
-
 
 
 // Function to launch the graphical user interface
@@ -662,7 +617,7 @@ void launch_gui(Graph* g) {
                 );
 
                 // Draw a graph
-                draw_graph(g);
+                draw_graph(g,clickedStation,false);
                 // Draw the legend
                 draw_selected_route_info(g);
                 draw_legend();
@@ -833,7 +788,7 @@ void launch_gui(Graph* g) {
                 
                 // calculation of the chemin
                 dijkstra(g, selectedStart, dist, prev);
-                draw_graph(g);
+                draw_graph(g,clickedStation,false);
                 draw_shortest_path(g, selectedEnd, prev);
                 draw_legend();
                 draw_selected_route_info(g);
@@ -859,81 +814,18 @@ void launch_gui(Graph* g) {
 
 
             case MISSION5_SCREEN:
-                // Draw the graph (nodes and edges)
-                draw_graph(g);
+                // Display graph and pass the flag to show robot allocation info
+                draw_graph(g, clickedStation, true);  // true to show robot allocation info
 
-                // Display instructions
-                DrawText("Click on a Station or Dome to see allocation", 20, 20, 16, WHITE);
+                // Instructions and display logic for MISSION5_SCREEN
+                DrawText("Click on a Dome or Depot to see allocated robots", 20, 20, 16, WHITE);
                 DrawText("Press [ESC] to return", 20, 50, 20, GRAY);
 
-                // Handle mouse clicks to select a station/dome
-                if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                    Vector2 mouse = GetMousePosition();
-                    for (int i = 0; i < g->size; ++i) {
-                        float dx = mouse.x - g->vertices[i].x;
-                        float dy = mouse.y - g->vertices[i].y;
-                        float dist = sqrtf(dx * dx + dy * dy);
-                        if (dist < 30) {  // Click radius (adjust if needed)
-                            strcpy(clickedStation, g->vertices[i].name);
-                            break;
-                        }
-                    }
-                }
+                // Handle return to menu or other logic
 
-                // Draw all vertex icons
-                for (int i = 0; i < g->size; ++i) {
-                    Texture2D icon;
-                    if (strstr(g->vertices[i].name, "Dome"))
-                        icon = domeTex;
-                    else if (strstr(g->vertices[i].name, "Depot"))
-                        icon = depotTex;
-                    else
-                        icon = stationTex;
-
-                    float x = g->vertices[i].x;
-                    float y = g->vertices[i].y;
-
-                    DrawTexture(icon, (int)(x - icon.width / 2), (int)(y - icon.height / 2), WHITE);
-
-                    // Highlight if selected
-                    if (strcmp(g->vertices[i].name, clickedStation) == 0) {
-                        DrawRectangleLines((int)(x - icon.width / 2), (int)(y - icon.height / 2),
-                                        icon.width, icon.height, RED);
-                    }
-                }
-
-                // Display allocation info for selected station/dome
-                if (strlen(clickedStation) > 0) {
-                    int y_offset = 100;
-                    bool found = false;
-
-                    const char* urgencyLabels[] = { "Medical", "Oxygen", "Food" };
-
-                    for (int i = 0; i < alloc_count; ++i) {
-                        if (strcmp(allocations[i].targetName, clickedStation) == 0) {
-                            found = true;
-
-                            char allocText[256];
-                            const char* urgencyText = urgencyLabels[allocations[i].urgency];
-                            snprintf(allocText, sizeof(allocText), "Target: %s, Robots: %d, Urgency: %s",
-                            allocations[i].targetName, 
-                            allocations[i].totalRobots, 
-                            urgencyText);
-
-
-                            DrawText(allocText, 20, y_offset, 20, WHITE);
-                            y_offset += 30;
-                        }
-                    }
-
-                    if (!found) {
-                        DrawText("No robots allocated to this location.", 20, y_offset, 20, GRAY);
-                    }
-                }
-
-                // Return to menu
-                if (IsKeyPressed(KEY_ESCAPE))
+                if (IsKeyPressed(KEY_ESCAPE)) {
                     currentScreen = MENU_SCREEN;
+                }
 
                 break;
 
