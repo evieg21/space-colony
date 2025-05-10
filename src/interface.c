@@ -16,9 +16,6 @@ bool is_point_near_line(Vector2 p, Vector2 a, Vector2 b, float threshold);
 
 #define MAX_DRONES 10  // Nombre maximum de drones actifs en même temps
 
-#define MAX_STATIONS 100
-#define MAX_DOMES 100
-
 typedef struct {
     Vector2 position;       // Position actuelle du drone
     int currentEdgeStart;   // Sommet de départ de la route
@@ -90,9 +87,12 @@ int selectedEnd = 1;
 bool showStartList = false;
 bool showEndList = false;
 
-// variable mission 5:
-int selectedVertex = -1;
-bool showRobotInfo = false;
+//variables mission 5:
+char clickedStation[50] = "";
+char selectedTarget[50] = "";
+Allocation allocations[MAX_ALLOCATIONS];  // choose a suitable constant like 100
+int alloc_count = 0;
+void display_robot_allocation_info(const char* clickedStation);
 
 
 //variables mission 6:
@@ -201,7 +201,7 @@ void update_drones(float deltaTime) {
 
 
 // Mission 1: Graph with route selection
-void draw_graph(const Graph* g) {
+void draw_graph(const Graph* g, char* clickedStation, bool showAllocationInfo) {
     compute_node_positions(g);
 
     // Draw the edges (routes)
@@ -232,7 +232,7 @@ void draw_graph(const Graph* g) {
                 }
             }
 
-            // Click to destroy or repair the route
+            // Right-click to destroy or repair the route
             if (CheckCollisionPointLine(GetMousePosition(), node_positions[i], node_positions[e->to], 5.0f)) {
                 if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
                     if (e->condition == FUNCTIONAL) e->condition = DESTROYED;
@@ -256,37 +256,35 @@ void draw_graph(const Graph* g) {
         DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 15, WHITE);
         DrawTexture(icon, node_positions[i].x - icon.width / 2, node_positions[i].y - icon.height / 2, WHITE);
 
-        // Click detection to move the vertices
+        // Click detection and interaction
         Rectangle vertexRect = {
             node_positions[i].x - icon.width / 2,
             node_positions[i].y - icon.height / 2,
             icon.width,
             icon.height
         };
+
         if (CheckCollisionPointRec(GetMousePosition(), vertexRect)) {
             DrawCircleV(node_positions[i], NODE_RADIUS + 2, Fade(YELLOW, 0.3f));
 
-            if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                selectedVertex = i;
-                showRobotInfo = true;
-            }
-        }        
-        if (CheckCollisionPointRec(GetMousePosition(), vertexRect)) {
-            DrawCircleV(node_positions[i], NODE_RADIUS + 2, Fade(YELLOW, 0.3f));
-            
-            // Start movement
+            // Click to begin dragging
             if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !dragging) {
                 dragging = true;
                 draggedVertex = i;
             }
+
+            // Click to select Dome/Depot for robot allocation info
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && (strstr(g->vertices[i].name, "Dome") || strstr(g->vertices[i].name, "Depot"))) {
+                strcpy(clickedStation, g->vertices[i].name);
+                if (showAllocationInfo) {
+                    display_robot_allocation_info(clickedStation);
+                }
+            }
         }
 
-        // move vetrex with mouse
+        // Handle dragging
         if (dragging && draggedVertex == i) {
-            Vector2 mouse = GetMousePosition();
-            node_positions[i] = mouse;
-
-            // stop the movement
+            node_positions[i] = GetMousePosition();
             if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
                 dragging = false;
                 draggedVertex = -1;
@@ -294,13 +292,12 @@ void draw_graph(const Graph* g) {
         }
     }
 
-    // show drones/robots on screen
+    // Draw drones
     for (int i = 0; i < MAX_DRONES; i++) {
         if (drones[i].active) {
             DrawCircleV(drones[i].position, 8, SKYBLUE);
         }
     }
-
 }
 
 void draw_selected_route_info(const Graph* g) {
@@ -321,8 +318,8 @@ void draw_selected_route_info(const Graph* g) {
         }
     }
 }
-
  
+
 void draw_legend() {
     int x = 20;
     int y = SCREEN_HEIGHT - 60;
@@ -500,17 +497,40 @@ void DrawGraphWithMST(Graph* graph, Vector2 positions[]) {
     }
 }
 
-// Mission 5:
 
-void draw_robot_info(const Graph* g) {
-    if (showRobotInfo && selectedVertex != -1) {
-        DrawRectangle(SCREEN_WIDTH - 250, SCREEN_HEIGHT - 120, 240, 100, Fade(BLACK, 0.7f));
-        DrawText("Robot Information", SCREEN_WIDTH - 240, SCREEN_HEIGHT - 110, 18, WHITE);
-        DrawText(TextFormat("Station: %s", g->vertices[selectedVertex].name), SCREEN_WIDTH - 240, SCREEN_HEIGHT - 80, 16, WHITE);
-        DrawText(TextFormat("Robots: %d", drone_schedule[selectedVertex]), SCREEN_WIDTH - 240, SCREEN_HEIGHT - 50, 16, WHITE);
+// Mission 5: Robot alloc 
+
+// Function to display robot allocation info
+void display_robot_allocation_info(const char* clickedStation) {
+    int y_offset = 100;
+    bool found = false;
+
+    const char* urgencyLabels[] = { "Medical", "Oxygen", "Food" };
+
+    // Loop through the allocations to find any for the clicked station
+    for (int i = 0; i < alloc_count; ++i) {
+        if (strcmp(allocations[i].targetName, clickedStation) == 0) {
+            found = true;
+
+            const char* urgencyText = (allocations[i].urgency >= 0 && allocations[i].urgency < 3)
+                                      ? urgencyLabels[allocations[i].urgency]
+                                      : "Unknown";
+
+            char text[256];
+            snprintf(text, sizeof(text), "Target: %s, Robots: %d, Urgency: %s",
+                     allocations[i].targetName,
+                     allocations[i].totalRobots,
+                     urgencyText);
+
+            DrawText(text, 20, y_offset, 20, WHITE);
+            y_offset += 30;
+        }
+    }
+
+    if (!found) {
+        DrawText("No robots allocated to this location.", 20, y_offset, 20, GRAY);
     }
 }
-
 
 
 
@@ -694,7 +714,7 @@ void launch_gui(Graph* g) {
                 );
 
                 // Draw a graph
-                draw_graph(g);
+                draw_graph(g,clickedStation,false);
                 // Draw the legend
                 draw_selected_route_info(g);
                 draw_legend();
@@ -872,7 +892,7 @@ void launch_gui(Graph* g) {
                 
                 // calculation of the chemin
                 dijkstra(g, selectedStart, dist, prev);
-                draw_graph(g);
+                draw_graph(g,clickedStation,false);
 
                 // Dessiner les drones en mouvement
                 for (int i = 0; i < MAX_DRONES; i++) {
@@ -909,10 +929,7 @@ void launch_gui(Graph* g) {
 
 
             // Display graph and pass the flag to show robot allocation info
-            draw_graph(g);  // true to show robot allocation info
-            schedule_drone_inspections(g);
-            draw_robot_info(g);
-            
+            draw_graph(g, clickedStation, true);  // true to show robot allocation info
 
 
             // Dessiner les drones en mouvement
@@ -922,6 +939,9 @@ void launch_gui(Graph* g) {
                 }
             }
 
+            // Instructions and display logic for MISSION5_SCREEN
+            DrawText("Click on a Dome or Depot to see allocated robots", 20, 20, 16, WHITE);
+            DrawText("Press [ESC] to return", 20, 50, 20, GRAY);
 
             // Handle return to menu or other logic
 
