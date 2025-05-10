@@ -10,7 +10,7 @@
 #define INF 1e9
 
 // Maximum number of drones (corresponding to the number of stations)
-#define MAX_DRONES 50
+#define MAX_DRONES 10
 
 
 // Drones used for the inspection of each station
