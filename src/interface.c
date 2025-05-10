@@ -14,6 +14,18 @@ bool is_point_near_line(Vector2 p, Vector2 a, Vector2 b, float threshold);
 #define SCREEN_HEIGHT 800
 #define NODE_RADIUS 12
 
+#define MAX_DRONES 10  // Nombre maximum de drones actifs en même temps
+
+typedef struct {
+    Vector2 position;       // Position actuelle du drone
+    int currentEdgeStart;   // Sommet de départ de la route
+    int currentEdgeEnd;     // Sommet d'arrivée de la route
+    float progress;         // Progression sur la route (0.0 à 1.0)
+    bool active;            // Si le drone est en mouvement
+} Drone;
+
+Drone drones[MAX_DRONES];
+
 typedef enum {
     MENU_SCREEN,
     MISSION1_SCREEN,
@@ -75,14 +87,6 @@ int selectedEnd = 1;
 bool showStartList = false;
 bool showEndList = false;
 
-//variables mission 5:
-char clickedStation[50] = "";
-char selectedTarget[50] = "";
-Allocation allocations[MAX_ALLOCATIONS];  // choose a suitable constant like 100
-int alloc_count = 0;
-void display_robot_allocation_info(const char* clickedStation);
-
-
 //variables mission 6:
 char domesList[MAX_VERTICES][100];
 char stationsList[MAX_VERTICES][100];
@@ -91,8 +95,11 @@ int domesCount = 0;
 int stationsCount = 0;
 int depotsCount = 0;
 
+// variables for mission 5
 
-
+// Declare the allocations array and count locally
+Allocation allocations[MAX_ALLOCATIONS];
+char selectedTarget[100] = "";
 
 
 Vector2 node_positions[MAX_VERTICES];  // Position partially computed for each vertex
@@ -115,7 +122,6 @@ void compute_node_positions(const Graph* g) {
         positions_initialized = true; // Mark as initialised
     }
 }
-
 
 
 // Function to obtain the colors of the supply zones
@@ -146,9 +152,53 @@ void initialize_zone_colors(Color zone_colors[], int max_colors) {
     }
 }
 
+// Fonction pour initialiser les drones
+void initialize_drones() {
+    for (int i = 0; i < MAX_DRONES; i++) {
+        drones[i].active = false;
+    }
+}
+
+// Fonction pour lancer un drone entre deux sommets
+void launch_drone(int start, int end) {
+    for (int i = 0; i < MAX_DRONES; i++) {
+        if (!drones[i].active) {
+            drones[i].position = node_positions[start];
+            drones[i].currentEdgeStart = start;
+            drones[i].currentEdgeEnd = end;
+            drones[i].progress = 0.0;
+            drones[i].active = true;
+            break;
+        }
+    }
+}
+
+
+void update_drones(float deltaTime) {
+    for (int i = 0; i < MAX_DRONES; i++) {
+        if (drones[i].active) {
+            // Calcul de la progression du drone (vitesse constante)
+            drones[i].progress += deltaTime * 0.1;  // Ajuster la vitesse ici
+
+            // Si le drone atteint la destination
+            if (drones[i].progress >= 1.0) {
+                drones[i].position = node_positions[drones[i].currentEdgeEnd];
+                drones[i].active = false; // Arrêter le drone pour l'instant
+            } else {
+                // Calcul de la position intermédiaire sur la route
+                Vector2 start = node_positions[drones[i].currentEdgeStart];
+                Vector2 end = node_positions[drones[i].currentEdgeEnd];
+                drones[i].position.x = start.x + (end.x - start.x) * drones[i].progress;
+                drones[i].position.y = start.y + (end.y - start.y) * drones[i].progress;
+            }
+        }
+    }
+}
+
+
 
 // Mission 1: Graph with route selection
-void draw_graph(const Graph* g, char* clickedStation, bool showAllocationInfo) {
+void draw_graph(const Graph* g) {
     compute_node_positions(g);
 
     // Draw the edges (routes)
@@ -178,6 +228,14 @@ void draw_graph(const Graph* g, char* clickedStation, bool showAllocationInfo) {
                     selectedTo = e->to;
                 }
             }
+
+            // Click to destroy or repair the route
+            if (CheckCollisionPointLine(GetMousePosition(), node_positions[i], node_positions[e->to], 5.0f)) {
+                if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
+                    if (e->condition == FUNCTIONAL) e->condition = DESTROYED;
+                    else if (e->condition == DESTROYED) e->condition = FUNCTIONAL;
+                }
+            }
         }
     }
 
@@ -195,7 +253,7 @@ void draw_graph(const Graph* g, char* clickedStation, bool showAllocationInfo) {
         DrawText(g->vertices[i].name, node_positions[i].x + 20, node_positions[i].y, 15, WHITE);
         DrawTexture(icon, node_positions[i].x - icon.width / 2, node_positions[i].y - icon.height / 2, WHITE);
 
-        // Click detection for Dome or Depot
+        // Click detection to move the vertices
         Rectangle vertexRect = {
             node_positions[i].x - icon.width / 2,
             node_positions[i].y - icon.height / 2,
@@ -203,23 +261,38 @@ void draw_graph(const Graph* g, char* clickedStation, bool showAllocationInfo) {
             icon.height
         };
 
+        
         if (CheckCollisionPointRec(GetMousePosition(), vertexRect)) {
             DrawCircleV(node_positions[i], NODE_RADIUS + 2, Fade(YELLOW, 0.3f));
+            
+            // Commencer le déplacement
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !dragging) {
+                dragging = true;
+                draggedVertex = i;
+            }
+        }
 
-            // If a Dome or Depot is clicked, store the clicked station name and show allocation info
-            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && (strstr(g->vertices[i].name, "Dome") || strstr(g->vertices[i].name, "Depot"))) {
-                strcpy(clickedStation, g->vertices[i].name);  // Store clicked station name
+        // Déplacement du sommet avec la souris
+        if (dragging && draggedVertex == i) {
+            Vector2 mouse = GetMousePosition();
+            node_positions[i] = mouse;
 
-                // Only show allocation info on appropriate screens
-                if (showAllocationInfo) {
-                    // Handle showing the robot allocation info on the mission screen (e.g., MISSION5_SCREEN)
-                    display_robot_allocation_info(clickedStation);  // Function to display robot allocation info
-                }
+            // Fin du déplacement
+            if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
+                dragging = false;
+                draggedVertex = -1;
             }
         }
     }
-}
 
+    // Affichage des drones en mouvement
+    for (int i = 0; i < MAX_DRONES; i++) {
+        if (drones[i].active) {
+            DrawCircleV(drones[i].position, 8, SKYBLUE);
+        }
+    }
+
+}
 
 void draw_selected_route_info(const Graph* g) {
     if (routeSelected && selectedFrom != -1 && selectedTo != -1) {
@@ -420,38 +493,77 @@ void DrawGraphWithMST(Graph* graph, Vector2 positions[]) {
 
 
 // Mission 5: Robot alloc 
-
-// Function to display robot allocation info
-void display_robot_allocation_info(const char* clickedStation) {
-    int y_offset = 100;
-    bool found = false;
-
-    const char* urgencyLabels[] = { "Medical", "Oxygen", "Food" };
-
-    // Loop through the allocations to find any for the clicked station
+void draw_target_allocation_info(const char* selectedTarget, Allocation* allocations, int alloc_count) {
     for (int i = 0; i < alloc_count; ++i) {
-        if (strcmp(allocations[i].targetName, clickedStation) == 0) {
-            found = true;
+        if (strcmp(allocations[i].targetName, selectedTarget) == 0) {
 
-            const char* urgencyText = (allocations[i].urgency >= 0 && allocations[i].urgency < 3)
-                                      ? urgencyLabels[allocations[i].urgency]
-                                      : "Unknown";
-
-            char text[256];
-            snprintf(text, sizeof(text), "Target: %s, Robots: %d, Urgency: %s",
-                     allocations[i].targetName,
-                     allocations[i].totalRobots,
-                     urgencyText);
-
-            DrawText(text, 20, y_offset, 20, WHITE);
-            y_offset += 30;
+            DrawText(TextFormat("Robots allocated to: %s", selectedTarget), SCREEN_WIDTH - 300, 20, 16, LIME);
+            DrawText(TextFormat("Urgency: %s", 
+                allocations[i].urgency == medical ? "Medical" :
+                allocations[i].urgency == oxygen ? "Oxygen" : "Food"), 
+                SCREEN_WIDTH - 300, 40, 16, LIME);
+            DrawText(TextFormat("Total robots: %d", allocations[i].totalRobots),
+                     SCREEN_WIDTH - 300, 60, 16, LIME);
         }
     }
+}
 
-    if (!found) {
-        DrawText("No robots allocated to this location.", 20, y_offset, 20, GRAY);
+// Global variables
+static bool showMessage = false;
+
+void show_alloc(const Graph* g, Allocation* allocations, int alloc_count) {
+    if (!IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) return;
+
+    Vector2 mouse = GetMousePosition();
+
+    for (int i = 0; i < g->size; ++i) {
+        Texture2D icon;
+        if (strstr(g->vertices[i].name, "Dome"))
+            icon = domeTex;
+        else if (strstr(g->vertices[i].name, "Depot"))
+            icon = depotTex;
+        else
+            icon = stationTex;
+
+        Rectangle bounds = {
+            node_positions[i].x - icon.width / 2,
+            node_positions[i].y - icon.height / 2,
+            (float)icon.width,
+            (float)icon.height
+        };
+
+        if (CheckCollisionPointRec(mouse, bounds)) {
+            if (strstr(g->vertices[i].name, "Dome") || strstr(g->vertices[i].name, "Station")) {
+                strcpy(selectedTarget, g->vertices[i].name);
+
+                showMessage = true; // default to show message
+                for (int j = 0; j < alloc_count; ++j) {
+                    if (strcmp(allocations[j].targetName, selectedTarget) == 0) {
+                        if (allocations[j].urgency != NO_URGENCY) {
+                            showMessage = false;
+                        }
+                        break;
+                    }
+                }
+
+                break;
+            }
+        }
     }
 }
+
+void draw_alloc_info(Allocation* allocations, int alloc_count) {
+    if (strlen(selectedTarget) == 0) return;  // Nothing selected
+
+    if (showMessage) {
+        DrawText(TextFormat("No robots allocated for: %s", selectedTarget),
+                 SCREEN_WIDTH - 300, 20, 16, RED);
+    } else {
+        draw_target_allocation_info(selectedTarget, allocations, alloc_count);
+    }
+}
+
+
 
 
 // Function to launch the graphical user interface
@@ -460,7 +572,10 @@ void launch_gui(Graph* g) {
     // Create a window with width 800, height 600, and a title
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Space Colony Network");
     SetExitKey(0);
-    
+  
+    // Initialiser les drones
+    initialize_drones();
+
     initialize_zone_colors(zone_colors, 100);
 
     space0 = LoadTexture("assets/FondSpaceDet1.png");
@@ -474,8 +589,13 @@ void launch_gui(Graph* g) {
 
     ScreenState currentScreen = MENU_SCREEN;
 
+
     // Main rendering loop: runs until the window is closed
     while (!WindowShouldClose()) {
+
+        float deltaTime = GetFrameTime(); // Temps écoulé entre les frames
+        update_drones(deltaTime);      // Déplacer les drones en temps réel
+
         // Start drawing on the screen
         BeginDrawing();
         // Clear the screen with a black background
@@ -493,25 +613,33 @@ void launch_gui(Graph* g) {
                     WHITE
                 );
                 
+                if (IsKeyPressed(KEY_SPACE)) {
+                    int start = rand() % g->size;
+                    int end = rand() % g->size;
+                    if (start != end) {
+                        launch_drone(start, end);
+                    }
+                }
 
-                // Position et taille du bouton de sélection
+
+                // Position and size of button de sélection
                 float selectorX = SCREEN_WIDTH - 250;
                 float selectorY = 20;
                 float selectorWidth = 200;
                 float selectorHeight = 30;
 
-                // Bouton principal pour afficher le menu
+                // Main button to display the choice vertex menu
                 DrawRectangleRounded((Rectangle){ selectorX, selectorY, selectorWidth, selectorHeight }, 0.3, 10, VIOLET);
                 DrawText(TextFormat("Vertices : %d", selectedVertexCount), selectorX + 40, selectorY + 5, 18, WHITE);
 
-                // Clic pour afficher le menu déroulant
+                // Click to display the drop-down menu
                 if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ selectorX, selectorY, selectorWidth, selectorHeight })) {
                     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
                         showVertexSelector = !showVertexSelector;
                     }
                 }
 
-                // Menu déroulant pour sélectionner le nombre de sommets
+                // Drop-down menu to select the number of vertices
                 if (showVertexSelector) {
                     DrawRectangleRounded((Rectangle){ selectorX, selectorY + 30, selectorWidth, 220 }, 0.3, 10, DARKGRAY);
                     
@@ -525,10 +653,10 @@ void launch_gui(Graph* g) {
                                 selectedVertexCount = value;
                                 showVertexSelector = false;
 
-                                // Régénérer le graphe avec le nouveau nombre de sommets
+                                // Re-generate the graph with the new number of vertices
                                 init_graph(g);
                                 generate_test_graph(g, selectedVertexCount);
-                                positions_initialized = false; // Réinitialiser les positions
+                                positions_initialized = false; // Reset the positions
                             }
                         }
 
@@ -617,11 +745,18 @@ void launch_gui(Graph* g) {
                 );
 
                 // Draw a graph
-                draw_graph(g,clickedStation,false);
+                draw_graph(g);
                 // Draw the legend
                 draw_selected_route_info(g);
                 draw_legend();
                 DrawText("-> Click on a route for details", 20, 40, 20, YELLOW);
+
+                // Dessiner les drones en mouvement
+                for (int i = 0; i < MAX_DRONES; i++) {
+                    if (drones[i].active) {
+                        DrawCircleV(drones[i].position, 5, GOLD); // Représenter chaque drone
+                    }
+                }
 
                 // Calculate reachable and unreachable stations from the main dome (Dome_0)
                 bool visited[MAX_VERTICES];
@@ -788,7 +923,15 @@ void launch_gui(Graph* g) {
                 
                 // calculation of the chemin
                 dijkstra(g, selectedStart, dist, prev);
-                draw_graph(g,clickedStation,false);
+                draw_graph(g);
+
+                // Dessiner les drones en mouvement
+                for (int i = 0; i < MAX_DRONES; i++) {
+                    if (drones[i].active) {
+                        DrawCircleV(drones[i].position, 5, GOLD); // Représenter chaque drone
+                    }
+                }
+
                 draw_shortest_path(g, selectedEnd, prev);
                 draw_legend();
                 draw_selected_route_info(g);
@@ -814,20 +957,23 @@ void launch_gui(Graph* g) {
 
 
             case MISSION5_SCREEN:
-                // Display graph and pass the flag to show robot allocation info
-                draw_graph(g, clickedStation, true);  // true to show robot allocation info
 
-                // Instructions and display logic for MISSION5_SCREEN
-                DrawText("Click on a Dome or Depot to see allocated robots", 20, 20, 16, WHITE);
-                DrawText("Press [ESC] to return", 20, 50, 20, GRAY);
 
-                // Handle return to menu or other logic
+            draw_graph(g);  // Draw everything
 
-                if (IsKeyPressed(KEY_ESCAPE)) {
-                    currentScreen = MENU_SCREEN;
+            // Dessiner les drones en mouvement
+            for (int i = 0; i < MAX_DRONES; i++) {
+                if (drones[i].active) {
+                    DrawCircleV(drones[i].position, 5, GOLD); // Représenter chaque drone
                 }
+            }
 
-                break;
+            DrawText("Click on a Station or Dome to see allocation", 20, 20, 16, WHITE);
+            DrawText("Press [ESC] to return", 20, 50, 20, GRAY);
+
+            if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
+            break;
+
 
             case MISSION6_SCREEN:
                 // Background

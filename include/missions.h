@@ -5,7 +5,7 @@
 #include <stdbool.h>
 
 // Maximum number of drones (equal to the number of stations)
-#define MAX_DRONES 50
+#define MAX_DRONES 10
 
 // Maximum number of allocations that can be tracked
 #define MAX_ALLOCATIONS 200
