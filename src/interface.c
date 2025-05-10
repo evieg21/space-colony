@@ -40,8 +40,8 @@ bool routeSelected = false;
 int selectedFrom = -1;
 int selectedTo = -1;
 
-char reachableList[MAX_VERTICES][50];
-char unreachableList[MAX_VERTICES][50];
+char reachableList[MAX_VERTICES][100];
+char unreachableList[MAX_VERTICES][100];
 int reachableCount = 0;
 int unreachableCount = 0;
 
@@ -61,7 +61,7 @@ const int LIST_MAX_HEIGHT = 300; // Maximal height of the lists
 int selectedZone = -1;  // No zone selected by default
 int zoneCount = 0;      // Total number of zones detected
 int zone_ids[MAX_VERTICES];  // Zone IDs for each vertex
-Color zone_colors[50];  // Maximum 20 colors
+Color zone_colors[100];  // Maximum 100 colors
 int color_count = sizeof(zone_colors) / sizeof(Color);
 
 
@@ -83,7 +83,7 @@ int depotsCount = 0;
 
 // Declare the allocations array and count locally
 Allocation allocations[MAX_ALLOCATIONS];
-char selectedTarget[50] = "";
+char selectedTarget[100] = "";
 
 
 Vector2 node_positions[MAX_VERTICES];  // Position partially computed for each vertex
@@ -499,7 +499,7 @@ void launch_gui(Graph* g) {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Space Colony Network");
     SetExitKey(0);
     
-    initialize_zone_colors(zone_colors, 50);
+    initialize_zone_colors(zone_colors, 100);
 
     space0 = LoadTexture("assets/FondSpaceDet1.png");
     space1 = LoadTexture("assets/cyberpunkCity.png");

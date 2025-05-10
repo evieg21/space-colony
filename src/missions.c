@@ -22,6 +22,10 @@ const char* random_name_prefix[] = {"Dome", "Station", "Depot"};
 void generate_test_graph(Graph* g, int vertex_count) {
     srand(time(NULL));
 
+    if (vertex_count > MAX_VERTICES) {
+        vertex_count = MAX_VERTICES; // Limits at 100 vertices
+    }
+
     // Create the main vertices
     add_vertex(g, "Dome_0", NO_URGENCY);
     add_vertex(g, "Station_0", NO_URGENCY);
@@ -83,7 +87,7 @@ void dfs(const Graph* g, int current, bool* visited) {
 }
 
 // Collect reachable and unreachable stations from Dome_0
-void reachable_and_unreachable_stations(const Graph* g, int start, bool* visited, char reachableList[][50], int* reachableCount, char unreachableList[][50], int* unreachableCount) {
+void reachable_and_unreachable_stations(const Graph* g, int start, bool* visited, char reachableList[][100], int* reachableCount, char unreachableList[][100], int* unreachableCount) {
     // Initialize all vertices as not visited
     for (int i = 0; i < g->size; ++i) {
         visited[i] = false;
@@ -99,10 +103,10 @@ void reachable_and_unreachable_stations(const Graph* g, int start, bool* visited
         if (i == start) continue;  // Ignore the starting point
 
         if (visited[i]) {
-            snprintf(reachableList[*reachableCount], 50, "%s", g->vertices[i].name);
+            snprintf(reachableList[*reachableCount], 100, "%s", g->vertices[i].name);
             (*reachableCount)++;
         } else {
-            snprintf(unreachableList[*unreachableCount], 50, "%s", g->vertices[i].name);
+            snprintf(unreachableList[*unreachableCount], 100, "%s", g->vertices[i].name);
             (*unreachableCount)++;
         }
     }

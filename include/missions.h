@@ -21,7 +21,7 @@ void generate_test_graph(Graph* g, int vertex_count);
 // Ignores destroyed routes during traversal
 // Displays all stations that cannot be reached from the given starting vertex
 // Only functional or damaged routes are considered accessible
-void reachable_and_unreachable_stations(const Graph* g, int start, bool* visited, char reachableList[][50], int* reachableCount, char unreachableList[][50], int* unreachableCount);
+void reachable_and_unreachable_stations(const Graph* g, int start, bool* visited, char reachableList[][100], int* reachableCount, char unreachableList[][100], int* unreachableCount);
 const char* condition_to_str(Condition cond);
 
 //Mission 2 :

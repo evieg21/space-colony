@@ -7,8 +7,8 @@
 
 int main() {
     Graph g; // Define a new graph structure
-    char reachableList[MAX_VERTICES][50];
-    char unreachableList[MAX_VERTICES][50];
+    char reachableList[MAX_VERTICES][100];
+    char unreachableList[MAX_VERTICES][100];
     int reachableCount = 0;
     int unreachableCount = 0;
     bool visited[MAX_VERTICES];
@@ -16,7 +16,7 @@ int main() {
     init_graph(&g); // Initialize this graph with size equal to 0
 
     //Function to generate a test graph
-    generate_test_graph(&g, 20);
+    generate_test_graph(&g, 100);
 
     /* Old test graph creation
     // Add vertices of diferent names to the graph
