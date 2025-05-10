@@ -32,6 +32,10 @@ Texture2D domeTex;
 Texture2D stationTex;
 Texture2D depotTex;
 
+int selectedVertexCount = 50; // Valeur par défaut (50 sommets)
+bool showVertexSelector = false; // Pour afficher le menu déroulant
+
+
 bool dragging = false;          // Indicate if a vertex is in the process of moving
 int draggedVertex = -1;         // Vertex ID in the process of moving
 
@@ -418,7 +422,6 @@ void DrawGraphWithMST(Graph* graph, Vector2 positions[]) {
 
 
 // Mission 5: Robot alloc 
-
 void draw_target_allocation_info(const char* selectedTarget, Allocation* allocations, int alloc_count) {
     for (int i = 0; i < alloc_count; ++i) {
         if (strcmp(allocations[i].targetName, selectedTarget) == 0) {
@@ -531,6 +534,50 @@ void launch_gui(Graph* g) {
                     WHITE
                 );
                 
+
+                // Position et taille du bouton de sélection
+                float selectorX = SCREEN_WIDTH - 250;
+                float selectorY = 20;
+                float selectorWidth = 200;
+                float selectorHeight = 30;
+
+                // Bouton principal pour afficher le menu
+                DrawRectangleRounded((Rectangle){ selectorX, selectorY, selectorWidth, selectorHeight }, 0.3, 10, VIOLET);
+                DrawText(TextFormat("Vertices : %d", selectedVertexCount), selectorX + 40, selectorY + 5, 18, WHITE);
+
+                // Clic pour afficher le menu déroulant
+                if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ selectorX, selectorY, selectorWidth, selectorHeight })) {
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                        showVertexSelector = !showVertexSelector;
+                    }
+                }
+
+                // Menu déroulant pour sélectionner le nombre de sommets
+                if (showVertexSelector) {
+                    DrawRectangleRounded((Rectangle){ selectorX, selectorY + 30, selectorWidth, 220 }, 0.3, 10, DARKGRAY);
+                    
+                    for (int i = 0; i <= 9; ++i) {
+                        int value = 10 + i * 10; // 10, 20, ..., 100
+                        Rectangle optionRect = { selectorX, selectorY + 35 + i * 20, selectorWidth, 20 };
+                        
+                        if (CheckCollisionPointRec(GetMousePosition(), optionRect)) {
+                            DrawRectangleRec(optionRect, LIGHTGRAY);
+                            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                                selectedVertexCount = value;
+                                showVertexSelector = false;
+
+                                // Régénérer le graphe avec le nouveau nombre de sommets
+                                init_graph(g);
+                                generate_test_graph(g, selectedVertexCount);
+                                positions_initialized = false; // Réinitialiser les positions
+                            }
+                        }
+
+                        DrawText(TextFormat("%d", value), selectorX + 10, selectorY + 38 + i * 20, 18, WHITE);
+                    }
+                }
+
+
                 // Option to reset the positions
                 float buttonWidth = 220;
                 float buttonHeight = 40;

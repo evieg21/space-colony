@@ -12,11 +12,12 @@ int main() {
     int reachableCount = 0;
     int unreachableCount = 0;
     bool visited[MAX_VERTICES];
+    int selectedVertexCount = 50; // Default value (50 vertices)
 
     init_graph(&g); // Initialize this graph with size equal to 0
 
     //Function to generate a test graph
-    generate_test_graph(&g, 100);
+    generate_test_graph(&g, selectedVertexCount);
 
     /* Old test graph creation
     // Add vertices of diferent names to the graph
