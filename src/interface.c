@@ -545,7 +545,7 @@ void launch_gui(Graph* g) {
                 } else {
                     DrawRectangleRounded((Rectangle){ buttonX, buttonY, buttonWidth, buttonHeight }, 0.3, 10, PURPLE);
                 }
-                DrawText("Reset Graph Vertices", buttonX + 10, buttonY + 10, 18, WHITE);
+                DrawText("Change Graph Vertices", buttonX + 10, buttonY + 10, 18, WHITE);
 
                 DrawText("Select a Mission :", 300, 100, 35, PINK);
 
