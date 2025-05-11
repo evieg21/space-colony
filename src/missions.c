@@ -12,6 +12,8 @@
 // Maximum number of drones (corresponding to the number of stations)
 #define MAX_DRONES 10
 
+
+
 // Drones used for the inspection of each station
 int drone_schedule[MAX_VERTICES];
 
@@ -337,31 +339,6 @@ void mst_prim(const Graph* g) {
 }
 
 // Mission 5: Robot deliveries and allocation
-// Mission 5: Robot Fleet Allocation
-void allocate_robots(Graph* g, int* robot_allocation) {
-    // Réinitialiser l'allocation des robots pour chaque station
-    memset(robot_allocation, 0, sizeof(int) * g->size);
-
-    // Priorités : MEDICAL (0) > OXYGEN (1) > FOOD (2)
-    for (int priority = 0; priority <= 2; ++priority) {
-        for (int i = 0; i < g->size; ++i) {
-            // Si c'est une station et qu'elle a la priorité en cours
-            if (strstr(g->vertices[i].name, "Station") && g->vertices[i].urgency == priority) {
-                for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
-                    if (e->condition == FUNCTIONAL) {
-                        // Distribuer le nombre maximum de robots possible
-                        int available_capacity = e->capacity - robot_allocation[i];
-                        if (available_capacity > 0) {
-                            robot_allocation[i] += available_capacity;
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-
 void init_flow_graph(FlowGraph* g, int size) {
     g->size = size;
     for (int i = 0; i < size; ++i) {
@@ -458,6 +435,60 @@ void parse_flow_to_allocation(FlowGraph* g, Allocation* allocations, int* alloc_
     }
 }
 
+// Fonction pour allouer les robots en utilisant un réseau de flux (Flow Network)
+void allocate_robots(Graph* g, int* robot_allocation) {
+    memset(robot_allocation, 0, sizeof(int) * g->size);
+
+    // Initialiser un réseau de flux (Flow Network)
+    FlowGraph flowGraph;
+    init_flow_graph(&flowGraph, g->size + 2); // +2 pour la source et le puits
+    int source = g->size; // Index de la source
+    int sink = g->size + 1; // Index du puits
+
+    // Ajouter les arcs depuis la source vers les dépôts (dépôts comme sources de robots)
+    for (int i = 0; i < g->size; ++i) {
+        if (strstr(g->vertices[i].name, "Depot")) {
+            add_flow_edge(&flowGraph, source, i, INF); // Capacité infinie des dépôts
+        }
+    }
+
+    // Ajouter les arcs entre les dépôts et les stations en respectant les capacités des routes
+    for (int i = 0; i < g->size; ++i) {
+        for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
+            if (e->condition == FUNCTIONAL || e->condition == DAMAGED) {
+                add_flow_edge(&flowGraph, i, e->to, e->capacity);
+            }
+        }
+    }
+
+    // Ajouter les arcs des stations au puits (sinks) avec une capacité basée sur leur priorité
+    for (int i = 0; i < g->size; ++i) {
+        if (strstr(g->vertices[i].name, "Station")) {
+            int priority_capacity = (g->vertices[i].urgency == 0) ? 1000 :
+                                    (g->vertices[i].urgency == 1) ? 500 : 
+                                    (g->vertices[i].urgency == 2) ? 100 : 0;
+            add_flow_edge(&flowGraph, i, sink, priority_capacity);
+        }
+    }
+
+    // Calculer le flux maximum avec Ford-Fulkerson
+    int maxFlow = ford_fulkerson(&flowGraph, source, sink);
+    printf("Max Robots Delivered (Flow): %d\n", maxFlow);
+
+    // Analyser le flux pour obtenir l'allocation de robots par station
+    for (int i = 0; i < g->size; ++i) {
+        if (strstr(g->vertices[i].name, "Station")) {
+            int totalRobots = 0;
+            for (int j = 0; j < flowGraph.edge_count[i]; ++j) {
+                FlowEdge* e = flowGraph.adj[i][j];
+                if (e->to == sink) {
+                    totalRobots += e->flow;
+                }
+            }
+            robot_allocation[i] = totalRobots;
+        }
+    }
+}
 
 // Mission 6 : Drone Inspection Scheduling (Graph coloring)
 void schedule_drone_inspections(const Graph* g, int* drone_schedule) {

@@ -93,6 +93,8 @@ bool showEndList = false;
 // variable mission 5:
 int selectedVertex = -1;
 bool showRobotInfo = false;
+int selectedStation = -1;
+char stationInfo[200];
 
 
 //variables mission 6:
@@ -567,6 +569,44 @@ void draw_robot_info(const Graph* g, const int* robot_allocation) {
     }
 }
 
+// Fonction pour détecter les clics sur les stations et afficher les informations
+void detect_station_click(const Graph* g, int* robot_allocation) {
+    Vector2 mouse = GetMousePosition();
+
+    for (int i = 0; i < g->size; ++i) {
+        Texture2D icon;
+        if (strstr(g->vertices[i].name, "Dome"))
+            icon = domeTex;
+        else if (strstr(g->vertices[i].name, "Depot"))
+            icon = depotTex;
+        else
+            icon = stationTex;
+        
+        // Détecter le clic sur une station ou un dôme
+        Rectangle vertexRect = {
+            node_positions[i].x - icon.width / 2,
+            node_positions[i].y - icon.height / 2,
+            icon.width,
+            icon.height
+        };
+
+        if (CheckCollisionPointRec(mouse, vertexRect) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            selectedStation = i;
+            if (strstr(g->vertices[i].name, "Station") || strstr(g->vertices[i].name, "Dome")) {
+                snprintf(stationInfo, sizeof(stationInfo), 
+                         "Station: %s\nUrgency: %s\nRobots: %d",
+                         g->vertices[i].name,
+                         (g->vertices[i].urgency == 0) ? "Medical" :
+                         (g->vertices[i].urgency == 1) ? "Oxygen" :
+                         (g->vertices[i].urgency == 2) ? "Food" : "No urgency",
+                         robot_allocation[i]);
+            } else {
+                snprintf(stationInfo, sizeof(stationInfo), "Selected: %s\n(No robot info)", g->vertices[i].name);
+            }
+        }
+    }
+}
+
 // Mission 6:
 // Afficher la planification des drones par type
 void draw_drone_schedule(const Graph* g, const int* drone_schedule) {
@@ -988,16 +1028,27 @@ void launch_gui(Graph* g) {
 
 
             case MISSION5_SCREEN:
+                DrawTexturePro(space1, (Rectangle){0, 0, space1.width, space1.height}, 
+                            (Rectangle){0, 0, SCREEN_WIDTH, SCREEN_HEIGHT}, (Vector2){0, 0}, 0.0f, WHITE);
 
                 int robot_allocation[MAX_VERTICES];
                 allocate_robots(g, robot_allocation);
-                draw_graph(g);
-                draw_robot_info(g, robot_allocation);
 
+                draw_graph(g); // Affiche le graph sans toucher à son fonctionnement
+
+                // Détecte les clics sur les stations et met à jour les informations
+                detect_station_click(g, robot_allocation);
+
+                // Afficher les informations de la station sélectionnée
+                if (selectedStation != -1) {
+                    DrawRectangle(SCREEN_WIDTH - 300, 50, 280, 100, Fade(BLACK, 0.6f));
+                    DrawText(stationInfo, SCREEN_WIDTH - 290, 60, 18, WHITE);
+                }
+
+                DrawText("Click on a Station or Dome to see info", 20, 20, 16, WHITE);
                 DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 break;
-
 
             case MISSION6_SCREEN:
                 // Background
