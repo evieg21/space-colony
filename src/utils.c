@@ -1,1 +1,0 @@
-// Useful or helpful functions not directly linked to the main part of this project

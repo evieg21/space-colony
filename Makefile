@@ -9,7 +9,7 @@ CFLAGS = -Wall -Wextra -Iinclude
 LDFLAGS = $(shell pkg-config --cflags --libs raylib) -lm
 
 # souce files to update
-SRC = src/main.c src/graph.c src/missions.c src/utils.c src/interface.c
+SRC = src/main.c src/graph.c src/missions.c src/interface.c
 
 # object files
 OBJ = $(SRC:.c=.o)

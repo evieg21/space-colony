@@ -70,7 +70,6 @@ In charge :
 1. Plan a drone tour that inspects all functional routes in one trip, if possible.
 
 -> Status : ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
-
 -> Notes : Animated a moving drone on the graph. Use of stack structure with Chinese Postman Problem (CPP).
 
 ## Visuals
@@ -93,18 +92,27 @@ Graphic user interface with raylib : ..
 ### Project Structure
 
 spacecolony/ 
+├── assaets/ 
+│ ├── back3P.png
+│ ├── back4B.png
+│ ├── back5P.png
+│ ├── cyberpunkCity.png
+│ ├── depot.png
+│ ├── dome.png
+│ ├── drone.png
+│ ├── FondSpaceDet1.png
+│ └── station.png
+│ 
 ├── include/ 
 │ ├── graph.h
 │ ├── interface.h
-│ ├── missions.h 
-│ └── utils.h 
+│ └── missions.h 
 │ 
 ├── src/ 
 │ ├── graph.c 
 │ ├── interface.c
 │ ├── main.c 
-│ ├── missions.c 
-│ └── utils.c 
+│ └── missions.c 
 │ 
 ├── Makefile 
 └── README.md
