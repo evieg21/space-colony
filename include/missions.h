@@ -95,4 +95,30 @@ extern int inspection_count[MAX_VERTICES]; // Nombre d'inspections par station
 
 void schedule_drone_inspections(const Graph* g);
 
+//BONUS 1:
+bool is_eulerian(Graph* g);
+void make_graph_eulerian(Graph* g);
+
+// Structure de la pile (Stack) pour le parcours eulérien
+typedef struct StackNode {
+    int vertex;
+    struct StackNode* next;
+} StackNode;
+
+typedef struct {
+    StackNode* top;
+} Stack;
+
+// Prototypes des fonctions de la pile (Stack)
+Stack* create_stack();
+bool is_stack_empty(Stack* stack);
+void push(Stack* stack, int vertex);
+int pop(Stack* stack);
+void free_stack(Stack* stack);
+
+
+void eulerian_tour(Graph* g, int start, int* tour, int* tour_size);
+
+
+
 #endif

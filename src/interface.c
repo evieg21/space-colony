@@ -37,7 +37,7 @@ typedef enum {
     MISSION4_SCREEN,
     MISSION5_SCREEN,
     MISSION6_SCREEN,
-    //BONUS1_SCREEN,
+    BONUS1_SCREEN,
 } ScreenState;
 
 //variable interface
@@ -105,7 +105,16 @@ int domesCount = 0;
 int stationsCount = 0;
 int depotsCount = 0;
 
+//variables bonus 1:
+int drone_tour[MAX_VERTICES];
+int drone_tour_size = 0;
+int current_tour_index = 0;
+bool is_touring = false;
+float tour_progress = 0.0f;
 
+// Declaration des variables pour le tour eulérien
+int tour[MAX_VERTICES * 2]; // Un maximum de 2 fois les sommets si les routes sont bidirectionnelles
+int tour_size = 0;
 
 Vector2 node_positions[MAX_VERTICES];  // Position partially computed for each vertex
 
@@ -693,6 +702,51 @@ void show_inspection_info(const Graph* g) {
     }
 }
 
+// Bonus 1:
+void draw_drone_tour() {
+    if (!is_touring || drone_tour_size == 0) return;
+
+    // Affichage de l'itinéraire du drone
+    for (int i = 0; i < drone_tour_size - 1; i++) {
+        int from = drone_tour[i];
+        int to = drone_tour[i + 1];
+        DrawLineEx(node_positions[from], node_positions[to], 3, SKYBLUE);
+    }
+
+    // Animation du drone en suivant l'itinéraire
+    if (current_tour_index < drone_tour_size - 1) {
+        int from = drone_tour[current_tour_index];
+        int to = drone_tour[current_tour_index + 1];
+
+        Vector2 start = node_positions[from];
+        Vector2 end = node_positions[to];
+
+        // Calcul de la position intermédiaire
+        Vector2 drone_pos;
+        drone_pos.x = start.x + (end.x - start.x) * tour_progress;
+        drone_pos.y = start.y + (end.y - start.y) * tour_progress;
+
+        DrawCircleV(drone_pos, 8, YELLOW);
+
+        // Progression de l'animation (vitesse ajustable)
+        float speed = 0.5f; // Vitesse de déplacement, tu peux l'ajuster
+        tour_progress += GetFrameTime() * speed;
+
+        // Passer à l'étape suivante si la progression est terminée
+        if (tour_progress >= 1.0f) {
+            tour_progress = 0.0f;
+            current_tour_index++;
+        }
+    }
+
+    // Boucle du tour (recommence depuis le début une fois terminé)
+    if (current_tour_index >= drone_tour_size - 1) {
+        current_tour_index = 0;
+        tour_progress = 0.0f;
+    }
+}
+
+
 
 
 // Function to launch the graphical user interface
@@ -724,6 +778,7 @@ void launch_gui(Graph* g) {
 
         float deltaTime = GetFrameTime(); // Temps écoulé entre les frames
         update_drones(deltaTime);      // Déplacer les drones en temps réel
+
 
         // Start drawing on the screen
         BeginDrawing();
@@ -853,6 +908,7 @@ void launch_gui(Graph* g) {
                 }
                 DrawText("Mission 5: Robot Allocation", 370, 450, 20, WHITE);  
 
+                //mission 6 button menu here
                 if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 500, 300, 40 })) {
                     DrawRectangle(350, 500, 300, 40, LIGHTGRAY);
                     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) currentScreen = MISSION6_SCREEN;
@@ -860,6 +916,18 @@ void launch_gui(Graph* g) {
                     DrawRectangle(350, 500, 300, 40, DARKBLUE);
                 }
                 DrawText("Mission 6: Inspection", 370, 510, 20, WHITE);
+                
+                // Bonus 1: Drone Tour Optimization Button
+                if (CheckCollisionPointRec(GetMousePosition(), (Rectangle){ 350, 560, 300, 40 })) {
+                    DrawRectangle(350, 560, 300, 40, LIGHTGRAY);
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                        currentScreen = BONUS1_SCREEN;
+                        eulerian_tour(g, 0, tour, &tour_size); // Commence le tour à partir du sommet 0 (Dome_0)
+                    }
+                } else {
+                    DrawRectangle(350, 560, 300, 40, DARKBLUE);
+                }
+                DrawText("Bonus 1: Drone Tour", 370, 570, 20, WHITE);
                 break;                
 
             case MISSION1_SCREEN:
@@ -1129,6 +1197,45 @@ void launch_gui(Graph* g) {
                 DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 break;
+            
+            case BONUS1_SCREEN:
+                DrawTexturePro(
+                    space1,
+                    (Rectangle){ 0, 0, space1.width, space1.height },
+                    (Rectangle){ 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },
+                    (Vector2){ 0, 0 },
+                    0.0f,
+                    WHITE
+                );
+
+
+                // Afficher le graph pour voir les points et les routes
+                draw_graph(g);
+
+                // Déclencher le tour lorsque l'utilisateur appuie sur ESPACE
+                if (IsKeyPressed(KEY_SPACE) && !is_touring) {
+                    eulerian_tour(g, 0, drone_tour, &drone_tour_size);
+                    current_tour_index = 0;
+                    tour_progress = 0.0f;
+                    is_touring = true;
+                }
+
+                // Afficher le tour si le drone est en cours de déplacement
+                draw_drone_tour();
+
+                DrawText("Press [SPACE] to start the drone tour", 20, SCREEN_HEIGHT - 30, 16, GRAY);
+                DrawText("Press [ESC] to return", 20, 20, 16, GRAY);
+
+                // Revenir au menu avec ESC
+                if (IsKeyPressed(KEY_ESCAPE)) {
+                    is_touring = false;
+                    current_tour_index = 0;
+                    tour_progress = 0.0f;
+                    drone_tour_size = 0;
+                    currentScreen = MENU_SCREEN;
+                }
+                break;
+
 
 
         }

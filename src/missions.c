@@ -554,3 +554,130 @@ void schedule_drone_inspections(const Graph* g) {
 }
 
 
+//BONUS 1 : Drone Tour Optimization
+// Fonction pour vérifier si le graphe est eulérien
+bool is_eulerian(Graph* g) {
+    int odd_count = 0;
+
+    for (int i = 0; i < g->size; ++i) {
+        int degree = 0;
+        for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
+            if (e->condition == FUNCTIONAL) {
+                degree++;
+            }
+        }
+
+        if (degree % 2 != 0) {
+            odd_count++;
+        }
+    }
+
+    // Un graphe est eulérien si tous les sommets ont un degré pair
+    return (odd_count == 0);
+}
+
+// Fonction pour rendre le graphe eulérien si nécessaire
+void make_graph_eulerian(Graph* g) {
+    // Identifie les sommets de degré impair
+    int odd_vertices[MAX_VERTICES];
+    int odd_count = 0;
+
+    for (int i = 0; i < g->size; ++i) {
+        int degree = 0;
+        for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
+            if (e->condition == FUNCTIONAL) {
+                degree++;
+            }
+        }
+
+        if (degree % 2 != 0) {
+            odd_vertices[odd_count++] = i;
+        }
+    }
+
+    // Si le graphe a un nombre pair de sommets impairs, on peut le rendre eulérien
+    for (int i = 0; i < odd_count; i += 2) {
+        int v1 = odd_vertices[i];
+        int v2 = odd_vertices[i + 1];
+
+        // Ajoute une route fonctionnelle (double chemin)
+        add_edge(g, v1, v2, 1.0f, FUNCTIONAL, 10);
+        add_edge(g, v2, v1, 1.0f, FUNCTIONAL, 10);
+        printf("Added route to make Eulerian: %s <-> %s\n", g->vertices[v1].name, g->vertices[v2].name);
+    }
+}
+
+
+// Implémentation des fonctions de la pile (Stack)
+Stack* create_stack() {
+    Stack* stack = (Stack*)malloc(sizeof(Stack));
+    stack->top = NULL;
+    return stack;
+}
+
+bool is_stack_empty(Stack* stack) {
+    return stack->top == NULL;
+}
+
+void push(Stack* stack, int vertex) {
+    StackNode* newNode = (StackNode*)malloc(sizeof(StackNode));
+    newNode->vertex = vertex;
+    newNode->next = stack->top;
+    stack->top = newNode;
+}
+
+int pop(Stack* stack) {
+    if (is_stack_empty(stack)) {
+        return -1; // Indicateur de pile vide
+    }
+
+    StackNode* temp = stack->top;
+    int vertex = temp->vertex;
+    stack->top = temp->next;
+    free(temp);
+    return vertex;
+}
+
+void free_stack(Stack* stack) {
+    while (!is_stack_empty(stack)) {
+        pop(stack);
+    }
+    free(stack);
+}
+
+// Fonction pour déterminer le tour eulérien (si possible)
+void eulerian_tour(Graph* g, int start, int* tour, int* tour_size) {
+    *tour_size = 0;
+    Stack* stack = create_stack();
+    push(stack, start);
+
+    int* visited_edges = (int*)calloc(MAX_VERTICES * MAX_VERTICES, sizeof(int));
+    int current;
+
+    while (!is_stack_empty(stack)) {
+        current = stack->top->vertex;
+        bool found = false;
+
+        for (Edge* e = g->vertices[current].edges; e != NULL; e = e->next) {
+            if (e->condition == FUNCTIONAL && !visited_edges[current * MAX_VERTICES + e->to]) {
+                visited_edges[current * MAX_VERTICES + e->to] = 1;
+                visited_edges[e->to * MAX_VERTICES + current] = 1; // Si le graphe est non orienté
+                push(stack, e->to);
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            tour[*tour_size] = pop(stack);
+            (*tour_size)++;
+        }
+    }
+
+    free(visited_edges);
+    free_stack(stack);
+}
+
+
+
+
