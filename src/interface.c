@@ -497,6 +497,42 @@ void DrawGraphWithMST(Graph* graph, Vector2 positions[]) {
 
         // Draw the label next to the icon
         DrawText(graph->vertices[i].name, positions[i].x + 20, positions[i].y, 15, WHITE);
+        // Click detection to move the vertices
+        Rectangle vertexRect = {
+            node_positions[i].x - icon.width / 2,
+            node_positions[i].y - icon.height / 2,
+            icon.width,
+            icon.height
+        };
+        if (CheckCollisionPointRec(GetMousePosition(), vertexRect)) {
+            DrawCircleV(node_positions[i], NODE_RADIUS + 2, Fade(YELLOW, 0.3f));
+
+            if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                selectedVertex = i;
+                showRobotInfo = true;
+            }
+        }        
+        if (CheckCollisionPointRec(GetMousePosition(), vertexRect)) {
+            DrawCircleV(node_positions[i], NODE_RADIUS + 2, Fade(YELLOW, 0.3f));
+            
+            // Start movement
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && !dragging) {
+                dragging = true;
+                draggedVertex = i;
+            }
+        }
+
+        // move vetrex with mouse
+        if (dragging && draggedVertex == i) {
+            Vector2 mouse = GetMousePosition();
+            node_positions[i] = mouse;
+
+            // stop the movement
+            if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
+                dragging = false;
+                draggedVertex = -1;
+            }
+        }
     }
 }
 
