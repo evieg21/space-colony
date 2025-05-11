@@ -598,7 +598,7 @@ void detect_station_click(const Graph* g, int* robot_allocation) {
         
         // Détecter le clic sur une station ou un dôme
         Rectangle vertexRect = {
-            node_positions[i].x - icon.width / 2
+            node_positions[i].x - icon.width / 2,
             node_positions[i].y - icon.height / 2,
             icon.width,
             icon.height
