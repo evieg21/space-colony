@@ -46,6 +46,8 @@ Texture2D space1;
 Texture2D domeTex;
 Texture2D stationTex;
 Texture2D depotTex;
+Texture2D droneTex;
+
 
 int selectedVertexCount = 50; // Valeur par défaut (50 sommets)
 bool showVertexSelector = false; // Pour afficher le menu déroulant
@@ -704,7 +706,7 @@ void show_inspection_info(const Graph* g) {
 }
 
 // Bonus 1:
-void draw_drone_tour(const Graph* g) { 
+void draw_drone_tour(const Graph* g, Texture2D droneTex) { 
     if (!is_touring || drone_tour_size == 0) return;
 
     // Affichage de l'itinéraire complet du drone
@@ -727,7 +729,8 @@ void draw_drone_tour(const Graph* g) {
         drone_pos.x = start.x + (end.x - start.x) * tour_progress;
         drone_pos.y = start.y + (end.y - start.y) * tour_progress;
 
-        DrawCircleV(drone_pos, 8, YELLOW);
+        // Dessiner l'image du drone
+        DrawTexture(droneTex, drone_pos.x - droneTex.width / 2, drone_pos.y - droneTex.height / 2, WHITE);
 
         // Progression de l'animation
         tour_progress += GetFrameTime() * 0.5f; // Ajuster la vitesse ici
@@ -767,6 +770,7 @@ void launch_gui(Graph* g) {
     domeTex = LoadTexture("assets/dome.png");
     stationTex = LoadTexture("assets/station.png");
     depotTex = LoadTexture("assets/depot.png");
+    droneTex = LoadTexture("assets/drone.png");
 
     // Set the game loop to run at 60 frames per second (FPS)
     SetTargetFPS(60);
@@ -1221,7 +1225,7 @@ void launch_gui(Graph* g) {
                 }
 
                 // Afficher le tour si le drone est en cours de déplacement
-                draw_drone_tour(g);
+                draw_drone_tour(g, droneTex);
 
                 DrawText("Press [SPACE] to start the drone tour", 20, SCREEN_HEIGHT - 30, 16, GRAY);
                 DrawText("Press [ESC] to return", 20, 20, 16, GRAY);
@@ -1247,6 +1251,8 @@ void launch_gui(Graph* g) {
     UnloadTexture(domeTex);
     UnloadTexture(stationTex);
     UnloadTexture(depotTex);
+    UnloadTexture(droneTex);
+
 
 
     // Close the window and free resources when the loop ends
