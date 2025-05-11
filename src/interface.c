@@ -316,6 +316,7 @@ void draw_selected_route_info(const Graph* g) {
         }
 
         if (selectedEdge) {
+            DrawRectangle(SCREEN_WIDTH - 310, 30, 280, 100, Fade(BLACK, 0.6f));
             DrawText(TextFormat("Route: %s to %s", g->vertices[selectedFrom].name, g->vertices[selectedTo].name), SCREEN_WIDTH-300, 40, 16, WHITE);
             DrawText(TextFormat("Condition: %s", condition_to_str(selectedEdge->condition)), SCREEN_WIDTH-300, 60, 16, WHITE);
             DrawText(TextFormat("Distance: %.2f h", selectedEdge->distance), SCREEN_WIDTH-300, 80, 16, WHITE);
@@ -636,6 +637,63 @@ void draw_drone_schedule(const Graph* g, const int* drone_schedule) {
         }
     }
 }
+
+// Fonction pour afficher le planning d'inspection des drones
+void draw_inspection_schedule(const Graph* g) {
+    if (selectedVertex == -1) return;
+
+    // Afficher les informations du planning d'inspection
+    DrawRectangle(SCREEN_WIDTH - 300, 100, 280, 200, Fade(BLACK, 0.7f));
+    DrawText(TextFormat("Inspection Schedule: %s", g->vertices[selectedVertex].name), SCREEN_WIDTH - 290, 110, 18, WHITE);
+
+    for (int i = 0; i < inspection_count[selectedVertex]; ++i) {
+        Inspection ins = inspections[selectedVertex][i];
+        printf("Inspection displayed: Drone %d from %.1f to %.1f\n", 
+               ins.drone_id + 1, ins.start_time, ins.end_time);
+
+        DrawText(TextFormat("Drone %d: %.1f - %.1f", 
+                            ins.drone_id + 1, 
+                            ins.start_time, 
+                            ins.end_time),
+                 SCREEN_WIDTH - 290, 130 + i * 20, 16, LIME);
+    }
+}
+
+
+// Afficher le planning d'inspection lorsque l'on clique sur une station
+void show_inspection_info(const Graph* g) {
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        Vector2 mouse = GetMousePosition();
+        for (int i = 0; i < g->size; ++i) {
+            Texture2D icon;
+            if (strstr(g->vertices[i].name, "Dome"))
+                icon = domeTex;
+            else if (strstr(g->vertices[i].name, "Station"))
+                icon = stationTex;
+            else
+                continue;
+
+            Rectangle rect = {
+                node_positions[i].x - icon.width / 2,
+                node_positions[i].y - icon.height / 2,
+                (float)icon.width,
+                (float)icon.height
+            };
+
+            if (CheckCollisionPointRec(mouse, rect)) {
+                selectedVertex = i;
+                break;
+            }
+        }
+    }
+
+    // Afficher le planning s'il y a un sommet sélectionné
+    if (selectedVertex != -1) {
+        draw_inspection_schedule(g);
+    }
+}
+
+
 
 // Function to launch the graphical user interface
 void launch_gui(Graph* g) {
@@ -1061,9 +1119,12 @@ void launch_gui(Graph* g) {
                     WHITE
                 );
             
-                int drone_schedule[MAX_VERTICES];
-                schedule_drone_inspections(g, drone_schedule);
-                draw_drone_schedule(g, drone_schedule);
+                draw_graph(g);
+                schedule_drone_inspections(g); // Assurer que les inspections sont planifiées
+                show_inspection_info(g);     // Gestion du clic pour afficher l'inspection
+                draw_inspection_schedule(g); // Affichage du planning si un sommet est sélectionné
+
+                DrawText("Click on a Station or Dome to see inspection schedule", 20, 20, 16, WHITE);
 
                 DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;

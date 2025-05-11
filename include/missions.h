@@ -82,6 +82,17 @@ int ford_fulkerson(FlowGraph* g, int s, int t);
 void parse_flow_to_allocation(FlowGraph* g, Allocation* allocations, int* alloc_count, int source, int sink);
 
 //Mission 6:
-void schedule_drone_inspections(const Graph* g, int* drone_schedule);
+// Structure pour stocker les informations de planification d'inspection
+typedef struct {
+    int drone_id;       // ID du drone
+    float start_time;   // Heure de début de l'inspection
+    float end_time;     // Heure de fin de l'inspection
+} Inspection;
+
+// Tableau des inspections pour chaque station
+extern Inspection inspections[MAX_VERTICES][MAX_DRONES];
+extern int inspection_count[MAX_VERTICES]; // Nombre d'inspections par station
+
+void schedule_drone_inspections(const Graph* g);
 
 #endif

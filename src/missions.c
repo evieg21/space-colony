@@ -13,9 +13,12 @@
 #define MAX_DRONES 10
 
 
-
 // Drones used for the inspection of each station
 int drone_schedule[MAX_VERTICES];
+
+// Initialisation des variables globales (une seule fois ici)
+Inspection inspections[MAX_VERTICES][MAX_DRONES];
+int inspection_count[MAX_VERTICES];
 
 
 //Function to generate a test graph
@@ -490,27 +493,64 @@ void allocate_robots(Graph* g, int* robot_allocation) {
     }
 }
 
-// Mission 6 : Drone Inspection Scheduling (Graph coloring)
-void schedule_drone_inspections(const Graph* g, int* drone_schedule) {
+
+
+// Mission 6 : Drone Inspection Scheduling (Graph Coloring + Scheduling)
+void schedule_drone_inspections(const Graph* g) {
+    // Réinitialiser les drones et les inspections
     memset(drone_schedule, -1, sizeof(int) * g->size);
+    memset(inspection_count, 0, sizeof(int) * g->size);
 
+    float current_time[MAX_DRONES] = { 0.0f }; // Heure de début de chaque drone
+    const float MAX_TIME = 24.0f; // Limite maximale de temps (24 heures)
+
+    // Planifier les inspections pour chaque station
     for (int i = 0; i < g->size; ++i) {
-        bool used[MAX_DRONES] = { false };
+        if (strstr(g->vertices[i].name, "Station") || strstr(g->vertices[i].name, "Dome")) {
+            // Attribution des drones
+            bool used[MAX_DRONES] = { false };
 
-        // Marquer les drones déjà utilisés par les voisins
-        for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
-            if (drone_schedule[e->to] != -1) {
-                used[drone_schedule[e->to]] = true;
+            // Marquer les drones utilisés par les voisins
+            for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
+                if (drone_schedule[e->to] != -1) {
+                    used[drone_schedule[e->to]] = true;
+                }
             }
-        }
 
-        // Attribuer le premier drone disponible
-        for (int d = 0; d < MAX_DRONES; ++d) {
-            if (!used[d]) {
-                drone_schedule[i] = d;
-                break;
+            // Attribuer le premier drone disponible
+            for (int d = 0; d < MAX_DRONES; ++d) {
+                if (!used[d]) {
+                    drone_schedule[i] = d;
+                    break;
+                }
+            }
+
+            // Planifier les inspections (chaque inspection dure 1 unité de temps)
+            if (drone_schedule[i] != -1) {
+                int drone_id = drone_schedule[i];
+                float start_time = current_time[drone_id];
+                float end_time = start_time + 1.0f; // Chaque inspection dure 1 heure
+
+                // Vérifier si l'inspection dépasse la limite de temps
+                if (end_time > MAX_TIME) {
+                    printf("Inspection not planned at %s: Exceeds time limit.\n", g->vertices[i].name);
+                    continue;
+                }
+
+                // Stocker l'inspection
+                inspections[i][inspection_count[i]].drone_id = drone_id;
+                inspections[i][inspection_count[i]].start_time = start_time;
+                inspections[i][inspection_count[i]].end_time = end_time;
+                inspection_count[i]++;
+
+                // Avancer l'heure du drone
+                current_time[drone_id] = end_time;
+
+                printf("Inspection planned at %s: Drone %d from %.1f to %.1f\n", 
+                       g->vertices[i].name, drone_id, start_time, end_time);
             }
         }
     }
 }
+
 
