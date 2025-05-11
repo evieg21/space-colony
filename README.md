@@ -86,8 +86,8 @@ Test displaying a graph of 10 vertices with Raylib
 
 ## Getting started
 
-Use of Makefile: ..
-Graphic user interface with raylib : ..
+Use of Makefile: To compile the project, just run: make 
+Graphic user interface with raylib : The GUI was created using the Raylib library. It displays the supply network, allows interaction with domes and stations, and shows results visually (e.g., paths, drones, statuses). You can moves the nodes around as you please !
 
 ### Project Structure
 
@@ -119,7 +119,7 @@ spacecolony/
 
 ## Launch
 
-How to launch our Project :...
+How to launch our Project : After compiling, run the executable with: ./spacecolony
 
 ## Usage
 
@@ -144,5 +144,5 @@ Use examples liberally, and show the expected output if you can. It's helpful to
 
 ## Project status
 
-![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
-  =>  **In progress ! ^^**
+![DONE](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
+  =>  **Done ! ^^**
