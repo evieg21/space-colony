@@ -3,39 +3,38 @@
 #include <string.h>
 #include "graph.h"
 
-// File of functions implementation linked to the graph
+// --- Graph Functions Implementation ---
 
-// Function to initialize the graph with size of zero vertex
+
+// Initializes an empty graph with zero vertices
 void init_graph(Graph* g) {
     g->size = 0;
 }
 
-// Function to add a new vertex to the graph
+// Adds a new vertex (station, dome, or depot) to the graph
 void add_vertex(Graph* g, const char* name, Urgency urgency) {
-
-    // Avoid adding more vertices if the maximum defined is reached
+    // Prevent adding more vertices if the maximum limit is reached
     if (g->size >= MAX_VERTICES) return;
 
-    // Set the ID of the new vertex according to the size
+    // Assign a unique ID to the new vertex
     g->vertices[g->size].id = g->size;
 
-    // Copy the name of the vertex with max of 50 characters
+    // Set the name of the vertex (max 50 characters)
     strncpy(g->vertices[g->size].name, name, 50);
 
-    // Initialize to NULL the edge list for this vertexx
+    // Initialize the list of edges for this vertex to NULL
     g->vertices[g->size].edges = NULL;
 
-     // Set urgency
+    // Set the urgency level for drone deliveries
     g->vertices[g->size].urgency = urgency; 
 
-    // Increment the graph size
+    // Increment the total number of vertices in the graph
     g->size++;
 }
 
-
-// Function to add a directed edge from a vertex to an other vertex
+// Adds a bidirectional edge (route) between two vertices in the graph
 void add_edge(Graph* g, int from, int to, float dist, Condition cond, int cap) {
-    // Allocate memory for the new edge (A -> B)
+    // Create an edge from vertex 'from' to vertex 'to'
     Edge* e1 = malloc(sizeof(Edge));
     e1->to = to;
     e1->distance = dist;
@@ -44,7 +43,7 @@ void add_edge(Graph* g, int from, int to, float dist, Condition cond, int cap) {
     e1->next = g->vertices[from].edges;
     g->vertices[from].edges = e1;
 
-    // Allocate memory for the reverse edge (B -> A)
+    // Create a reverse edge from vertex 'to' to vertex 'from' (undirected graph)
     Edge* e2 = malloc(sizeof(Edge));
     e2->to = from;
     e2->distance = dist;
@@ -54,7 +53,7 @@ void add_edge(Graph* g, int from, int to, float dist, Condition cond, int cap) {
     g->vertices[to].edges = e2;
 }
 
-// Function to convert type condition into their string type equivalent
+// Converts a condition type to its corresponding string representation
 const char* condition_to_str(Condition cond) {
     switch (cond) {
         case FUNCTIONAL: return "Functional";
@@ -64,16 +63,19 @@ const char* condition_to_str(Condition cond) {
     }
 }
 
-// Displays all routes (edges) in the graph along with their properties
+// Displays all routes (edges) in the graph with their properties
 void display_routes(const Graph* g) {
-    // Iterate through each vertex
+    // Iterate over each vertex in the graph
     for (int i = 0; i < g->size; ++i) {
         printf("From %s:\n", g->vertices[i].name);
 
-        //Iterate through all edges of the current vertex
+        // Traverse the list of edges for the current vertex
         for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
             printf("  -> %s (distance: %.2f h, condition: %s, capacity: %d drones/hour)\n",
-                g->vertices[e->to].name, e->distance, condition_to_str(e->condition), e->capacity);
+                g->vertices[e->to].name,      // Destination vertex name
+                e->distance,                  // Distance of the route
+                condition_to_str(e->condition), // Condition of the route
+                e->capacity);                 // Maximum drone capacity
         }
     }
 }
