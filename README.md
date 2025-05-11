@@ -28,7 +28,7 @@ In charge : **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
 In charge : **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
 1. Find groups of stations where supplies can be rerouted internally (no need to pass by a station belonging to a different group).
 
--> Status :![DELAYED](https://img.shields.io/badge/DELAYED-%E2%9A%A0%EF%B8%8F-ff7a7a?labelColor=fc5151&style=for-the-badge) 
+-> Status :![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
 -> Notes : Difficult to understand clearly the tasks.
 
 #### Mission 3: Optimal Supply Paths 
@@ -44,24 +44,24 @@ TO CORRECT : Optimisation problems for the path to be efficient according to the
 In charge : **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 1. Identify routes to shield from radiation to ensure full connectivity at minimal cost. 
 
--> Status : ![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
--> Notes : ...
+-> Status : ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
+-> Notes : Adapt graph to be able to move the vertex in order to improve visbility of shield work.
 
 #### Mission 5: Robot Fleet Allocation 
 In charge : **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 1. Each route has a limited drone capacity. Maximize robot deliveries to stations, respecting route capacities and urgency (medical > oxygen > food). 
 2. Prioritize stations and display allocated robots. 
 
--> Status : ![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
--> Notes : ...
+-> Status : ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
+-> Notes : difficulties to understand clearly the system at first. Use of flow network to frame the robot allocation system
 
 #### Mission 6: Drone Inspection Scheduling 
 In charge : **Evie** _a.k.a_ [@galli](https://gitlab.esiea.fr/galli)
 1. Schedule drone inspections to avoid conflicts (no two drones at the same station 
 simultaneously).
 
--> Status : ![IN PROGRESS](https://img.shields.io/badge/IN%20PROGRESS-%F0%9F%92%BB-e6a1ff?labelColor=d663ff&style=for-the-badge)
--> Notes : Difficulties to understand the context meaning of "schedule". is it according to time in which level days or hour or else??
+-> Status : ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
+-> Notes : Difficulties to understand the context meaning of "schedule". is it according to time in which level days or hour or else?? Finally achieve to make appear the drone name and its time schedule by clicking on a station to obtain the details.
 
 #### Bonus 1: Drone Tour Optimization 
 In charge : 
@@ -69,8 +69,9 @@ In charge :
 * **Athenais** _a.k.a_ [@mendy](https://gitlab.esiea.fr/mendy)
 1. Plan a drone tour that inspects all functional routes in one trip, if possible.
 
--> Status : ![to do](https://img.shields.io/badge/to%20do-%E2%9D%A4-f797b5?labelColor=fa6e9a&style=for-the-badge)
--> Notes : ...
+-> Status : ![Done](https://img.shields.io/badge/Done-%E2%9C%94-7ed9c0?labelColor=40b897&style=for-the-badge)
+
+-> Notes : Animated a moving drone on the graph. Use of stack structure with Chinese Postman Problem (CPP).
 
 ## Visuals
 Main menu first visual

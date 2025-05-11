@@ -246,7 +246,8 @@ void draw_graph(const Graph* g) {
             // Click to destroy or repair the route
             if (CheckCollisionPointLine(GetMousePosition(), node_positions[i], node_positions[e->to], 5.0f)) {
                 if (IsMouseButtonPressed(MOUSE_RIGHT_BUTTON)) {
-                    if (e->condition == FUNCTIONAL) e->condition = DESTROYED;
+                    if (e->condition == FUNCTIONAL) e->condition = DAMAGED;
+                    else if (e->condition == DAMAGED) e->condition = DESTROYED;
                     else if (e->condition == DESTROYED) e->condition = FUNCTIONAL;
                 }
             }
@@ -703,17 +704,17 @@ void show_inspection_info(const Graph* g) {
 }
 
 // Bonus 1:
-void draw_drone_tour() {
+void draw_drone_tour(const Graph* g) { 
     if (!is_touring || drone_tour_size == 0) return;
 
-    // Affichage de l'itinéraire du drone
+    // Affichage de l'itinéraire complet du drone
     for (int i = 0; i < drone_tour_size - 1; i++) {
         int from = drone_tour[i];
         int to = drone_tour[i + 1];
         DrawLineEx(node_positions[from], node_positions[to], 3, SKYBLUE);
     }
 
-    // Animation du drone en suivant l'itinéraire
+    // Animation du drone sur l'itinéraire
     if (current_tour_index < drone_tour_size - 1) {
         int from = drone_tour[current_tour_index];
         int to = drone_tour[current_tour_index + 1];
@@ -728,21 +729,21 @@ void draw_drone_tour() {
 
         DrawCircleV(drone_pos, 8, YELLOW);
 
-        // Progression de l'animation (vitesse ajustable)
-        float speed = 0.5f; // Vitesse de déplacement, tu peux l'ajuster
-        tour_progress += GetFrameTime() * speed;
+        // Progression de l'animation
+        tour_progress += GetFrameTime() * 0.5f; // Ajuster la vitesse ici
 
         // Passer à l'étape suivante si la progression est terminée
         if (tour_progress >= 1.0f) {
             tour_progress = 0.0f;
             current_tour_index++;
-        }
-    }
 
-    // Boucle du tour (recommence depuis le début une fois terminé)
-    if (current_tour_index >= drone_tour_size - 1) {
-        current_tour_index = 0;
-        tour_progress = 0.0f;
+            // Recommencer la tournée si elle est terminée
+            if (current_tour_index >= drone_tour_size - 1) {
+                is_touring = false;  // Arrêter le tour
+                current_tour_index = 0;
+                tour_progress = 0.0f;
+            }
+        }
     }
 }
 
@@ -1216,12 +1217,11 @@ void launch_gui(Graph* g) {
                 if (IsKeyPressed(KEY_SPACE) && !is_touring) {
                     eulerian_tour(g, 0, drone_tour, &drone_tour_size);
                     current_tour_index = 0;
-                    tour_progress = 0.0f;
                     is_touring = true;
                 }
 
                 // Afficher le tour si le drone est en cours de déplacement
-                draw_drone_tour();
+                draw_drone_tour(g);
 
                 DrawText("Press [SPACE] to start the drone tour", 20, SCREEN_HEIGHT - 30, 16, GRAY);
                 DrawText("Press [ESC] to return", 20, 20, 16, GRAY);
