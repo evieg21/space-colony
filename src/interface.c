@@ -47,6 +47,7 @@ Texture2D domeTex;
 Texture2D stationTex;
 Texture2D depotTex;
 Texture2D droneTex;
+Texture2D back1;
 
 
 int selectedVertexCount = 50; // Valeur par défaut (50 sommets)
@@ -771,6 +772,7 @@ void launch_gui(Graph* g) {
     stationTex = LoadTexture("assets/station.png");
     depotTex = LoadTexture("assets/depot.png");
     droneTex = LoadTexture("assets/drone.png");
+    back1 = LoadTexture("assets/back5P.png");
 
     // Set the game loop to run at 60 frames per second (FPS)
     SetTargetFPS(60);
@@ -1159,8 +1161,15 @@ void launch_gui(Graph* g) {
 
 
             case MISSION5_SCREEN:
-                DrawTexturePro(space1, (Rectangle){0, 0, space1.width, space1.height}, 
-                            (Rectangle){0, 0, SCREEN_WIDTH, SCREEN_HEIGHT}, (Vector2){0, 0}, 0.0f, WHITE);
+                DrawTexturePro(
+                    space1,
+                    (Rectangle){ 0, 0, space1.width, space1.height },  // source (full image)
+                    (Rectangle){ 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },                  // destination (all window)
+                    (Vector2){ 0, 0 },
+                    0.0f,
+                    WHITE
+                );
+
 
                 int robot_allocation[MAX_VERTICES];
                 allocate_robots(g, robot_allocation);
@@ -1252,7 +1261,7 @@ void launch_gui(Graph* g) {
     UnloadTexture(stationTex);
     UnloadTexture(depotTex);
     UnloadTexture(droneTex);
-
+    UnloadTexture(back1);
 
 
     // Close the window and free resources when the loop ends
