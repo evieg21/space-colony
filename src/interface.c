@@ -538,18 +538,64 @@ void DrawGraphWithMST(Graph* graph, Vector2 positions[]) {
 
 // Mission 5:
 
-void draw_robot_info(const Graph* g) {
-    if (showRobotInfo && selectedVertex != -1) {
-        DrawRectangle(SCREEN_WIDTH - 250, SCREEN_HEIGHT - 120, 240, 100, Fade(BLACK, 0.7f));
-        DrawText("Robot Information", SCREEN_WIDTH - 240, SCREEN_HEIGHT - 110, 18, WHITE);
-        DrawText(TextFormat("Station: %s", g->vertices[selectedVertex].name), SCREEN_WIDTH - 240, SCREEN_HEIGHT - 80, 16, WHITE);
-        DrawText(TextFormat("Robots: %d", drone_schedule[selectedVertex]), SCREEN_WIDTH - 240, SCREEN_HEIGHT - 50, 16, WHITE);
+// Fonction pour afficher les informations sur les robots alloués
+void draw_robot_info(const Graph* g, const int* robot_allocation) {
+    DrawText("Robot Allocation:", 20, 20, 20, LIME);
+
+    int y = 50;
+    for (int i = 0; i < g->size; ++i) {
+        if (strstr(g->vertices[i].name, "Dome")) {
+            DrawText(TextFormat("%s: %d robots", g->vertices[i].name, robot_allocation[i]), 20, y, 16, GREEN);
+            y += 20;
+        }
+    }
+
+    y = 50;
+    for (int i = 0; i < g->size; ++i) {
+        if (strstr(g->vertices[i].name, "Station")) {
+            DrawText(TextFormat("%s: %d robots", g->vertices[i].name, robot_allocation[i]), 300, y, 16, PURPLE);
+            y += 20;
+        }
+    }
+
+    y = 50;
+    for (int i = 0; i < g->size; ++i) {
+        if (strstr(g->vertices[i].name, "Depot")) {
+            DrawText(TextFormat("%s: %d robots", g->vertices[i].name, robot_allocation[i]), 600, y, 16, ORANGE);
+            y += 20;
+        }
     }
 }
 
+// Mission 6:
+// Afficher la planification des drones par type
+void draw_drone_schedule(const Graph* g, const int* drone_schedule) {
+    DrawText("Drone Inspection Schedule:", 20, 20, 20, YELLOW);
 
+    int y = 50;
+    for (int i = 0; i < g->size; ++i) {
+        if (strstr(g->vertices[i].name, "Dome")) {
+            DrawText(TextFormat("%s: Drone %d", g->vertices[i].name, drone_schedule[i] + 1), 20, y, 16, GREEN);
+            y += 20;
+        }
+    }
 
+    y = 50;
+    for (int i = 0; i < g->size; ++i) {
+        if (strstr(g->vertices[i].name, "Station")) {
+            DrawText(TextFormat("%s: Drone %d", g->vertices[i].name, drone_schedule[i] + 1), 300, y, 16, PURPLE);
+            y += 20;
+        }
+    }
 
+    y = 50;
+    for (int i = 0; i < g->size; ++i) {
+        if (strstr(g->vertices[i].name, "Depot")) {
+            DrawText(TextFormat("%s: Drone %d", g->vertices[i].name, drone_schedule[i] + 1), 600, y, 16, ORANGE);
+            y += 20;
+        }
+    }
+}
 
 // Function to launch the graphical user interface
 void launch_gui(Graph* g) {
@@ -943,28 +989,14 @@ void launch_gui(Graph* g) {
 
             case MISSION5_SCREEN:
 
+                int robot_allocation[MAX_VERTICES];
+                allocate_robots(g, robot_allocation);
+                draw_graph(g);
+                draw_robot_info(g, robot_allocation);
 
-            // Display graph and pass the flag to show robot allocation info
-            draw_graph(g);  // true to show robot allocation info
-            schedule_drone_inspections(g);
-            draw_robot_info(g);
-            
-
-
-            // Dessiner les drones en mouvement
-            for (int i = 0; i < MAX_DRONES; i++) {
-                if (drones[i].active) {
-                    DrawCircleV(drones[i].position, 5, GOLD); // Représenter chaque drone
-                }
-            }
-
-
-            // Handle return to menu or other logic
-
-            if (IsKeyPressed(KEY_ESCAPE)) {
-                currentScreen = MENU_SCREEN;
-            }
-           break;
+                DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
+                if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
+                break;
 
 
             case MISSION6_SCREEN:
@@ -978,42 +1010,13 @@ void launch_gui(Graph* g) {
                     WHITE
                 );
             
-                DrawText("Mission 6: Drone Inspection Schedule", 300, 30, 24, PINK);
-                schedule_drone_inspections(g);
+                int drone_schedule[MAX_VERTICES];
+                schedule_drone_inspections(g, drone_schedule);
+                draw_drone_schedule(g, drone_schedule);
 
-                // Sort the stations by type
-                domesCount = stationsCount = depotsCount = 0;
-                for (int i = 0; i < g->size; ++i) {
-                    if (strstr(g->vertices[i].name, "Dome")) {
-                        snprintf(domesList[domesCount++], 100, "%.40s: Drone %d", g->vertices[i].name, drone_schedule[i] + 1);
-                    } else if (strstr(g->vertices[i].name, "Station")) {
-                        snprintf(stationsList[stationsCount++], 100, "%.40s: Drone %d", g->vertices[i].name, drone_schedule[i] + 1);
-                    } else if (strstr(g->vertices[i].name, "Depot")) {
-                        snprintf(depotsList[depotsCount++], 100, "%.40s: Drone %d", g->vertices[i].name, drone_schedule[i] + 1);
-                    }
-                }
-            
-                // Display the sorted results
-                DrawText("Domes:", 100, 100, 20, GREEN);
-                for (int i = 0; i < domesCount; ++i) {
-                    DrawText(domesList[i], 100, 130 + i * 20, 18, WHITE);
-                }
-
-                DrawText("Stations:", 400, 100, 20, PURPLE);
-                for (int i = 0; i < stationsCount; ++i) {
-                    DrawText(stationsList[i], 400, 130 + i * 20, 18, WHITE);
-                }
-
-                DrawText("Depots:", 700, 100, 20, ORANGE);
-                for (int i = 0; i < depotsCount; ++i) {
-                    DrawText(depotsList[i], 700, 130 + i * 20, 18, WHITE);
-                }
-            
                 DrawText("Press [ESC] to return", 20, SCREEN_HEIGHT - 30, 16, GRAY);
                 if (IsKeyPressed(KEY_ESCAPE)) currentScreen = MENU_SCREEN;
                 break;
-        
-            
 
 
         }

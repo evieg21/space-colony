@@ -337,6 +337,29 @@ void mst_prim(const Graph* g) {
 }
 
 // Mission 5: Robot deliveries and allocation
+// Mission 5: Robot Fleet Allocation
+void allocate_robots(Graph* g, int* robot_allocation) {
+    // Réinitialiser l'allocation des robots pour chaque station
+    memset(robot_allocation, 0, sizeof(int) * g->size);
+
+    // Priorités : MEDICAL (0) > OXYGEN (1) > FOOD (2)
+    for (int priority = 0; priority <= 2; ++priority) {
+        for (int i = 0; i < g->size; ++i) {
+            // Si c'est une station et qu'elle a la priorité en cours
+            if (strstr(g->vertices[i].name, "Station") && g->vertices[i].urgency == priority) {
+                for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
+                    if (e->condition == FUNCTIONAL) {
+                        // Distribuer le nombre maximum de robots possible
+                        int available_capacity = e->capacity - robot_allocation[i];
+                        if (available_capacity > 0) {
+                            robot_allocation[i] += available_capacity;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 
 void init_flow_graph(FlowGraph* g, int size) {
@@ -437,25 +460,20 @@ void parse_flow_to_allocation(FlowGraph* g, Allocation* allocations, int* alloc_
 
 
 // Mission 6 : Drone Inspection Scheduling (Graph coloring)
-void schedule_drone_inspections(const Graph* g) {
-    // Initialise all the stations without drone (-1)
-    for (int i = 0; i < g->size; ++i) {
-        drone_schedule[i] = -1;
-    }
+void schedule_drone_inspections(const Graph* g, int* drone_schedule) {
+    memset(drone_schedule, -1, sizeof(int) * g->size);
 
-    // Allocate drones
     for (int i = 0; i < g->size; ++i) {
         bool used[MAX_DRONES] = { false };
 
-        // Marked the drones used by the neighbors
+        // Marquer les drones déjà utilisés par les voisins
         for (Edge* e = g->vertices[i].edges; e != NULL; e = e->next) {
-            int neighbor = e->to;
-            if (drone_schedule[neighbor] != -1) {
-                used[drone_schedule[neighbor]] = true;
+            if (drone_schedule[e->to] != -1) {
+                used[drone_schedule[e->to]] = true;
             }
         }
 
-        // Find the first free drone
+        // Attribuer le premier drone disponible
         for (int d = 0; d < MAX_DRONES; ++d) {
             if (!used[d]) {
                 drone_schedule[i] = d;
@@ -464,3 +482,4 @@ void schedule_drone_inspections(const Graph* g) {
         }
     }
 }
+

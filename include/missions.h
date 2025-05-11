@@ -71,6 +71,9 @@ typedef struct Allocation {
     bool isStation;
 } Allocation;
 
+void allocate_robots(Graph* g, int* robot_allocation);
+
+
 void init_flow_graph(FlowGraph* g, int size);
 void add_flow_edge(FlowGraph* g, int from, int to, int capacity);
 bool flow_dfs(FlowGraph* g, int u, int t, bool* visited, int* parent, int* edgeIdx);
@@ -78,6 +81,6 @@ int ford_fulkerson(FlowGraph* g, int s, int t);
 void parse_flow_to_allocation(FlowGraph* g, Allocation* allocations, int* alloc_count, int source, int sink);
 
 //Mission 6:
-void schedule_drone_inspections(const Graph* g);
+void schedule_drone_inspections(const Graph* g, int* drone_schedule);
 
 #endif
